@@ -20,5 +20,5 @@ quand elle est remplacée. Relevé initial : lot 0, 2026-11-26 (configuration de
 | CDN de `netbox/genere/topologie.html` (unpkg `vis-network@9.1.9`) | Sas (navigateur) | Consultation | Sas | Copie locale | En place |
 | GitHub (`git push`, liens générés par `vers_iaac.py`) | Sas | Déploiement, documentation | Sas | Dépôt local (lot C), forge (lot E) | En place |
 
-Aucun nœud n'utilise de registre d'images en exécution (`/etc/docker/daemon.json` absent sur les trois Pi) : les
-images sont chargées depuis des archives `.tar`.
+Depuis le lot A (2026-11-26), les trois Pi connaissent le registre local `192.168.10.12:5000` (`daemon.json`) ; les
+images en service viennent encore d'archives `.tar` jusqu'au lot B.
