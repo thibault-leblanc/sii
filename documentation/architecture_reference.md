@@ -162,4 +162,5 @@ Une brique est **terminée** quand les six preuves existent et que son retour ar
 | E10 | Images de la plateforme en `:latest` (`api-rincage-image`, `simu-rincage-image`, `agent-ha`, `agent-sync`, `serveur-ftp`) ; seul `scada-fuxa:1.3.3` est versionné ; images de base non figées : `alpine:latest` (serveur FTP, agent de synchro), `python:3.11-slim` (automate, simulateur), `frangoteam/fuxa:latest` (`scada-dev`) | Mode opératoire, lot B |
 | E11 | Le dépôt FTP du VLAN20 (`~/donnees/vlan20/donnees` sur pi51, répliqué sur pi31 et pi32) contient encore d'anciens artefacts de déploiement (`.tar`, compose, `config_cluster.json`) | Nettoyage avec accord (suppression) |
 | E12 | L'interface `iaac/` charge `vis-network` sans version (`unpkg.com/vis-network/...`) | À figer |
+| E14 | La VIP est retirée par `systemd-networkd` si netplan est appliqué sur le maître (constaté le 2026-12-01) | Modop, lot V |
 | E13 | Services hors de leur zone cible : HA (VIP) et registre en VLAN10 (cible 70), SCADA en VLAN30 (cible 40), FTP en 20 et 30 (cible 50) | Lot R, puis déplacement service par service |

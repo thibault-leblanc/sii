@@ -62,6 +62,7 @@ Un lot à la fois, une branche par lot, validation de l'administrateur avant le 
 | 0 | État des lieux | |
 | A | Registre | 0 |
 | R | Réseau : zones 40 à 70 (référence, D9 et D10) | A |
+| V | Protection de la VIP contre la réapplication de netplan (référence, E14) | R |
 | B | Images versionnées | R (adresse finale du registre) |
 | C | Dépôt local, Ansible, fiches de brique | B |
 | D | Services de base locaux | C |
@@ -133,6 +134,23 @@ l'administrateur, guidé ; contrôle entre chaque phase. Le procédé et la cond
 chaque passerelle `.n.1` répond depuis le nœud qui porte le VLAN, ping entre nœuds en `.70.x`, `derive.py` 0 écart.
 Le déplacement des services (registre et VIP en 70, SCADA en 40, fichiers métier en 50) suit, service par service ;
 le registre d'abord, avant le lot B.
+
+## Lot V : protection de la VIP (E14)
+
+Constat du lot R (2026-12-01, pi32) : `netplan apply` ou `netplan try` fait retirer par `systemd-networkd` les
+adresses posées hors netplan ; sur le maître, la VIP tomberait et le garde-fou de l'agent HA arrêterait les services.
+D'ici là : jamais de netplan sur le nœud qui porte la VIP (piège de `CLAUDE.md`).
+
+1. Diagnostic en lecture seule : version de systemd et de netplan, réglages `KeepConfiguration` et
+   `ManageForeign*` disponibles, comportement de keepalived à la disparition de la VIP.
+2. Essai sur le passif avec la méthode du lot R (adresse témoin sur `eth0.10`, `netplan try` détaché) : réglage
+   candidat (par exemple `KeepConfiguration=` sur `eth0.10`, ou adresses étrangères conservées), porté par NetBox
+   et généré (fichier versionné par nœud).
+3. Si l'adresse témoin survit : déploiement sur le passif, puis sur le maître sans réappliquer netplan, effectif au
+   prochain redémarrage ou après bascule.
+
+**Recette** : l'adresse témoin survit à `netplan try` sur le passif ; `derive.py` 0 écart ; procédure HA (§5)
+inchangée. **Retour arrière** : retirer le réglage par migration.
 
 ## Lot B : images versionnées
 
