@@ -13,7 +13,7 @@ L'infrastructure est décrite dans **NetBox (source de vérité)** ; tous les fi
 ```text
                     Poste d'administration (192.168.1.26, côté WAN) — NetBox, construction des images
                                                │
-                                   Pare-feu pfSense (WAN 192.168.1.200)
+                                   Pare-feu pfSense (WAN 192.168.1.200 ; VLAN10 sur igc1, VLAN 20 à 70 sur le trunk igc2)
                  ┌─────────────────────────────┼─────────────────────────────┐
         VLAN10 Administration           VLAN20 Terrain (Modbus)        VLAN30 Supervision (OPC-UA)
         192.168.10.0/24                 192.168.20.0/24                192.168.30.0/24
@@ -29,10 +29,13 @@ L'infrastructure est décrite dans **NetBox (source de vérité)** ; tous les fi
 | Cluster | Nœuds | Services | Rôle |
 |---|---|---|---|
 | `fonctionnel` | pi31 (maître nominal), pi32 | automate `api-rincage`, simulateur `sim-rincage`, agent HA | Le procédé, en haute disponibilité (VRRP) |
-| `infra` | pi51 | FTP et agents rsync par VLAN | Source unique des données, répliquées vers le cluster fonctionnel |
+| `infra` | pi51 | FTP et agents rsync par VLAN, registre d'images (192.168.10.12:5000) | Source unique des données, répliquées vers le cluster fonctionnel ; images versionnées |
 | `conduite` | pi51 (pi52 à venir) | SCADA FUXA | Conduite du procédé (IHM web http://192.168.30.10:1881) |
 
 Chaîne de conduite : **SCADA → OPC-UA → automate → Modbus TCP → simulateur** (et retour des mesures).
+
+Les VLAN 40 à 70 existent sur le pare-feu et le commutateur mais n'ont encore aucun hôte : ce sont les zones de la
+cible (`documentation/architecture_reference.md`, §3), peuplées au fil du lot R et des suivants.
 
 ## Plan du dépôt
 

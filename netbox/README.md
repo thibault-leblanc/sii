@@ -298,5 +298,7 @@ dans NetBox. Il sert à reconstruire un NetBox vide depuis `sii.yaml`.
 
 - Le pare-feu et le commutateur ne sont pas configurés automatiquement : `genere/matrice_flux.md` et les ports
   décrits dans NetBox servent de liste de contrôle. pfSense filtre **à l'entrée** : le trafic du poste
-  d'administration (côté WAN) est autorisé par les règles de l'onglet WAN.
+  d'administration (côté WAN) est autorisé par les règles de l'onglet WAN. Raccordement : VLAN10 sur `igc1` (port 6),
+  VLAN 20 à 70 sur le trunk `igc2` (port 7) ; `igc3` et le port 8 sont libres. Secours : carte Ethernet du poste
+  (192.168.10.26) sur le port 2, en accès VLAN10.
 - La haute disponibilité du cluster `conduite` attend pi52 (seconde instance VRRP).

@@ -54,7 +54,8 @@ d'administration si c'est simple ; 3. accès direct depuis la plateforme, **seul
 
 - **Accès** : Git Bash sur le poste d'administration (192.168.1.26, côté WAN du pare-feu) ; `ssh <nœud>@<IP>` par clé
   (pi31 .10.10, pi32 .10.11, pi51 .10.12) ; NetBox sur `http://localhost:8000` (`netbox-docker`, cloné hors du dépôt,
-  à relancer si Docker Desktop s'est arrêté). Garde-fou : `git config core.hooksPath .githooks`.
+  à relancer si Docker Desktop s'est arrêté). Garde-fou : `git config core.hooksPath .githooks`. Secours si l'accès par le
+  WAN casse : carte Ethernet du poste (192.168.10.26) sur le port 2 du commutateur (VLAN10).
 - **Contrôles** : `python netbox/outils/synchro.py [--verifier]` ; `ssh <nœud>@<IP> sh -s < netbox/outils/collecte.sh
   > netbox/collecte/<nœud>.json` puis `python netbox/outils/derive.py netbox/collecte/` ;
   `python tests/plateforme/verifier_chaine_scada.py [--marche]`.
