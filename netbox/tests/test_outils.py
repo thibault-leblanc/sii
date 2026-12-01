@@ -95,12 +95,24 @@ class TestGeneration(unittest.TestCase):
             with self.subTest(noeud=n):
                 reseau = lire_yaml(self.f[f"{n}/99-{n}-netplan.yaml"])["network"]
                 self.assertEqual(reseau["ethernets"], {"eth0": {"dhcp4": False, "dhcp6": False}})
-                self.assertEqual(reseau["vlans"]["eth0.10"], {
+                attendu = {
                     "id": 10, "link": "eth0", "dhcp4": False, "addresses": [ip],
                     "routes": [{"to": "default", "via": "192.168.10.1"}],  # route sur l'interface virtuelle (I2)
-                    "nameservers": {"addresses": ["1.1.1.1", "8.8.8.8"]}})
+                    "nameservers": {"addresses": ["1.1.1.1", "8.8.8.8"]}}
+                if n in ("pi31", "pi32"):
+                    attendu["critical"] = True  # interface VRRP (lot V)
+                self.assertEqual(reseau["vlans"]["eth0.10"], attendu)
                 self.assertEqual(reseau["vlans"]["eth0.20"], {"id": 20, "link": "eth0"})  # pas d'IP : conteneurs
                 self.assertEqual(reseau["vlans"]["eth0.30"], {"id": 30, "link": "eth0"})
+
+    def test_netplan_protege_la_vip(self):
+        # Lot V : l'interface VRRP est « critical » (networkd KeepConfiguration) pour que netplan ne retire pas la VIP.
+        for n in ("pi31", "pi32"):
+            with self.subTest(noeud=n):
+                vlans = lire_yaml(self.f[f"{n}/99-{n}-netplan.yaml"])["network"]["vlans"]
+                self.assertIs(vlans["eth0.10"].get("critical"), True)
+                self.assertNotIn("critical", vlans["eth0.20"])
+        self.assertNotIn("critical", lire_yaml(self.f["pi51/99-pi51-netplan.yaml"])["network"]["vlans"]["eth0.10"])
 
     def test_compose_automate(self):
         doc = lire_yaml(self.f["pi31/api/rincage/docker-compose.yml"])

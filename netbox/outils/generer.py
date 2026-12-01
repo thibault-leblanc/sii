@@ -30,6 +30,9 @@ ENTETE = "# Généré par netbox/outils/generer.py depuis NetBox. Ne pas modifie
 def netplan(m, noeud):
     eq = m["equipements"][noeud]
     ethernets, vlans = {}, {}
+    # Interface d'un groupe VRRP : « critical » (networkd KeepConfiguration), sinon appliquer netplan retire la VIP
+    # posée par keepalived (constat du lot R, écart E14).
+    vrrp = {g["interface"] for g in (m.get("vrrp") or {}).values() if noeud in (g.get("membres") or {})}
     for inom, itf in (eq.get("interfaces") or {}).items():
         conf = {"id": itf["vlan"], "link": itf["parent"]} if itf.get("parent") else {"dhcp4": False, "dhcp6": False}
         if itf.get("ip"):
@@ -41,6 +44,8 @@ def netplan(m, noeud):
                 if gw:
                     conf["routes"] = [{"to": "default", "via": gw}]
                 conf["nameservers"] = {"addresses": list(m["dns"])}
+        if inom in vrrp:
+            conf["critical"] = True
         (vlans if itf.get("parent") else ethernets)[inom] = conf
     reseau = {"version": 2, "renderer": "networkd", "ethernets": ethernets}
     if vlans:
