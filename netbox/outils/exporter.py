@@ -94,6 +94,8 @@ def exporter(nb, slug_site="sii-lab"):
                 e["vlan"] = i["untagged_vlan"]["vid"]
             elif mode == "tagged":
                 e["vlans"] = sorted(v["vid"] for v in i.get("tagged_vlans") or [])
+                if i.get("untagged_vlan"):  # VLAN natif d'un port mixte
+                    e["vlan"] = i["untagged_vlan"]["vid"]
             ip_itf = ips_de.get(("dcim.interface", i["id"]), [])
             if ip_itf:
                 e["ip"] = ip_itf[0]["address"]

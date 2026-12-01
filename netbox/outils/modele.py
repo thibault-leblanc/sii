@@ -223,8 +223,9 @@ def valider(m, racine_repo=RACINE_REPO):
             for vid in ([itf["vlan"]] if "vlan" in itf else []) + list(itf.get("vlans") or []):
                 if vid not in vlans:
                     err.append(f"{oui} : VLAN {vid} inconnu")
-            if "vlan" in itf and "vlans" in itf:
-                err.append(f"{oui} : 'vlan' (accès) et 'vlans' (trunk) sont exclusifs")
+            # 'vlan' seul : accès ; 'vlans' : trunk étiqueté ; les deux : trunk avec VLAN natif (non étiqueté).
+            if "vlan" in itf and itf.get("vlan") in (itf.get("vlans") or []):
+                err.append(f"{oui} : VLAN {itf['vlan']} à la fois non étiqueté et étiqueté")
             if itf.get("ip"):
                 noter_ip(itf["ip"], oui, itf.get("vlan"))
             if itf.get("principale") and not itf.get("ip"):

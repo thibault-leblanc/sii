@@ -39,6 +39,17 @@ class TestModele(unittest.TestCase):
         erreurs, _ = valider(self.m)
         self.assertTrue(any("VLAN 99 inconnu" in e for e in erreurs), erreurs)
 
+    def test_port_mixte(self):
+        # Port du commutateur vers le trunk du pare-feu (lot R) : VLAN20 non étiqueté, 40 à 70 étiquetés.
+        self.m["vlans"][40] = {"nom": "VLAN40", "prefixe": "192.168.40.0/24"}
+        port = self.m["equipements"]["commutateur"]["interfaces"]["port7"]
+        port["vlans"] = [40]
+        erreurs, _ = valider(self.m)
+        self.assertEqual(erreurs, [])
+        port["vlans"] = [20, 40]
+        erreurs, _ = valider(self.m)
+        self.assertTrue(any("à la fois non étiqueté et étiqueté" in e for e in erreurs), erreurs)
+
     def test_client_inconnu_detecte(self):
         self.m["services"]["sim-rincage"]["ports"]["modbus"]["clients"].append("fantome")
         erreurs, _ = valider(self.m)
@@ -291,6 +302,12 @@ class TestIaac(unittest.TestCase):
 
     def test_stable(self):
         self.assertEqual(self.synchroniser(self.m, self.base), self.base)
+
+    def test_port_mixte(self):
+        self.m["vlans"][40] = {"nom": "VLAN40", "prefixe": "192.168.40.0/24"}
+        self.m["equipements"]["commutateur"]["interfaces"]["port7"]["vlans"] = [40]
+        port = self.synchroniser(self.m, {})["ressources_physiques"]["commutateur"]["interfaces"]["port7"]
+        self.assertEqual((port["mode"], port["vlans_autorises"], port["vlan_id"]), ("trunk", ["VLAN40"], "VLAN20"))
 
     def test_ajouts_manuels_conserves_et_objets_supprimes_retires(self):
         ancien = copy.deepcopy(self.base)

@@ -131,11 +131,11 @@ class Importeur:
                            "type": itf.get("type") or ("virtual" if itf.get("parent") else INTERFACE_PHYSIQUE)}
                 if itf.get("parent"):
                     donnees["parent"] = self.itf[(nom, itf["parent"])].id
-                if "vlan" in itf:
-                    donnees |= {"mode": "access", "untagged_vlan": self.vlan[itf["vlan"]], "tagged_vlans": []}
-                elif "vlans" in itf:
-                    donnees |= {"mode": "tagged", "untagged_vlan": None,
+                if "vlans" in itf:  # trunk, avec VLAN natif si 'vlan' est aussi donné
+                    donnees |= {"mode": "tagged", "untagged_vlan": self.vlan[itf["vlan"]] if "vlan" in itf else None,
                                 "tagged_vlans": [self.vlan[v] for v in itf["vlans"]]}
+                elif "vlan" in itf:
+                    donnees |= {"mode": "access", "untagged_vlan": self.vlan[itf["vlan"]], "tagged_vlans": []}
                 self.itf[(nom, inom)] = self.assurer(nb.dcim.interfaces, {"device_id": dev.id, "name": inom}, donnees)
                 if itf.get("ip"):
                     ip = self.assurer_ip(itf["ip"], "dcim.interface", self.itf[(nom, inom)].id)

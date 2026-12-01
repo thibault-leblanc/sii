@@ -38,6 +38,8 @@ def interfaces_physiques(eq):
         e = {"type": "virtuelle" if itf.get("parent") or itf.get("type") == "virtual" else "physique"}
         if "vlans" in itf:
             e |= {"mode": "trunk", "vlans_autorises": [cle_vlan(v) for v in itf["vlans"]]}
+            if "vlan" in itf:  # VLAN natif d'un port mixte
+                e["vlan_id"] = cle_vlan(itf["vlan"])
         elif "vlan" in itf:
             e |= {"mode": "access", "vlan_id": cle_vlan(itf["vlan"])}
         if itf.get("ip"):
