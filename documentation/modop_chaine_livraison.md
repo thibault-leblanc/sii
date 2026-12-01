@@ -114,7 +114,8 @@ l'administrateur, guidé ; contrôle entre chaque phase. Le procédé et la cond
 
 0. **Préparation** (sans impact) : sauvegardes NetBox (`pg_dump`), pfSense (export XML) et commutateur, hors git
    (`D:\Documents\Cyber\sauvegardes\`) ; référence de non-régression complétée des flux routés (poste → SCADA 1881,
-   OPC-UA 4840, Modbus 502, registre 5000 ; synchro rsync) ; migration NetBox des VLAN 40 à 70.
+   OPC-UA 4840, Modbus 502, registre 5000 ; synchro rsync) ; migration NetBox des VLAN 40 à 70. Voie de secours : carte Ethernet du poste (192.168.10.26) sur le port 2 du
+   commutateur, en accès VLAN10 (câble débranché en temps normal).
 1. **Nouveaux VLAN** (sans impact) : VLAN 40 à 70 créés sur le commutateur, étiquetés sur le seul port du pare-feu
    VLAN20 (qui reste non étiqueté en 20) ; sur pfSense, VLAN 40 à 70 sur la carte du VLAN20, interfaces sans règle.
    Retour arrière : les supprimer.

@@ -96,6 +96,9 @@ equipements:
         vlan: 10
         ip: 192.168.10.90/24
         principale: true
+      port2:
+        vlan: 10
+        description: 'Secours : poste d''administration en VLAN10 (192.168.10.26), câble débranché'
       port3:
         vlans:
         - 10
@@ -119,12 +122,13 @@ equipements:
         description: pare-feu VLAN10
       port7:
         vlans:
+        - 30
         - 40
         - 50
         - 60
         - 70
         vlan: 20
-        description: 'pare-feu igc2 : VLAN20 natif, 40 à 70 étiquetés'
+        description: 'pare-feu igc2 : VLAN20 natif, 30 et 40 à 70 étiquetés'
       port8:
         vlan: 30
         description: pare-feu VLAN30
@@ -143,14 +147,20 @@ equipements:
         cable: commutateur/port6
       igc2:
         vlans:
+        - 30
         - 40
         - 50
         - 60
         - 70
         vlan: 20
         ip: 192.168.20.1/24
-        description: VLAN20 natif, trunk 40 à 70
+        description: VLAN20 natif, trunk 30 et 40 à 70
         cable: commutateur/port7
+      igc2.30:
+        parent: igc2
+        vlan: 30
+        ip: 192.168.30.1/24
+        description: VLAN30
       igc2.40:
         parent: igc2
         vlan: 40
@@ -172,9 +182,7 @@ equipements:
         ip: 192.168.70.1/24
         description: VLAN70
       igc3:
-        vlan: 30
-        ip: 192.168.30.1/24
-        description: VLAN30
+        description: libre (ancien VLAN30), câble vers port8
         cable: commutateur/port8
   pi31:
     type: rpi-3b
