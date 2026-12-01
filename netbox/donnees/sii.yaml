@@ -122,16 +122,15 @@ equipements:
         description: pare-feu VLAN10
       port7:
         vlans:
+        - 20
         - 30
         - 40
         - 50
         - 60
         - 70
-        vlan: 20
-        description: 'pare-feu igc2 : VLAN20 natif, 30 et 40 à 70 étiquetés'
+        description: 'trunk pare-feu igc2 : 20 à 70'
       port8:
-        vlan: 30
-        description: pare-feu VLAN30
+        description: libre (ancien VLAN30), câble vers igc3
   pare-feu:
     type: pare-feu-a-verifier
     role: pare-feu
@@ -147,15 +146,19 @@ equipements:
         cable: commutateur/port6
       igc2:
         vlans:
+        - 20
         - 30
         - 40
         - 50
         - 60
         - 70
+        description: trunk 20 à 70
+        cable: commutateur/port7
+      igc2.20:
+        parent: igc2
         vlan: 20
         ip: 192.168.20.1/24
-        description: VLAN20 natif, trunk 30 et 40 à 70
-        cable: commutateur/port7
+        description: VLAN20
       igc2.30:
         parent: igc2
         vlan: 30

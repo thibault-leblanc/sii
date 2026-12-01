@@ -143,20 +143,21 @@
           "type": "physique",
           "mode": "trunk",
           "vlans_autorises": [
+            "VLAN20",
             "VLAN30",
             "VLAN40",
             "VLAN50",
             "VLAN60",
             "VLAN70"
           ],
-          "vlan_id": "VLAN20",
-          "description": "pare-feu igc2 : VLAN20 natif, 30 et 40 à 70 étiquetés"
+          "description": "trunk pare-feu igc2 : 20 à 70",
+          "vlan_id": "VLAN20"
         },
         "port8": {
           "type": "physique",
+          "description": "libre (ancien VLAN30), câble vers igc3",
           "mode": "access",
-          "vlan_id": "VLAN30",
-          "description": "pare-feu VLAN30"
+          "vlan_id": "VLAN30"
         }
       }
     },
@@ -186,16 +187,25 @@
           "type": "physique",
           "mode": "trunk",
           "vlans_autorises": [
+            "VLAN20",
             "VLAN30",
             "VLAN40",
             "VLAN50",
             "VLAN60",
             "VLAN70"
           ],
+          "liaison_physique": "commutateur/port7",
+          "description": "trunk 20 à 70",
+          "vlan_id": "VLAN20",
+          "ip": "192.168.20.1/24"
+        },
+        "igc2.20": {
+          "type": "virtuelle",
+          "mode": "access",
           "vlan_id": "VLAN20",
           "ip": "192.168.20.1/24",
-          "liaison_physique": "commutateur/port7",
-          "description": "VLAN20 natif, trunk 30 et 40 à 70"
+          "parent": "igc2",
+          "description": "VLAN20"
         },
         "igc2.30": {
           "type": "virtuelle",

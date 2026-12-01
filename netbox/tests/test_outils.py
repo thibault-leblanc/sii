@@ -43,7 +43,7 @@ class TestModele(unittest.TestCase):
         # Port du commutateur vers le trunk du pare-feu (lot R) : VLAN20 non étiqueté, 40 à 70 étiquetés.
         self.m["vlans"][40] = {"nom": "VLAN40", "prefixe": "192.168.40.0/24"}
         port = self.m["equipements"]["commutateur"]["interfaces"]["port7"]
-        port["vlans"] = [40]
+        port["vlan"], port["vlans"] = 20, [40]
         erreurs, _ = valider(self.m)
         self.assertEqual(erreurs, [])
         port["vlans"] = [20, 40]
@@ -305,7 +305,7 @@ class TestIaac(unittest.TestCase):
 
     def test_port_mixte(self):
         self.m["vlans"][40] = {"nom": "VLAN40", "prefixe": "192.168.40.0/24"}
-        self.m["equipements"]["commutateur"]["interfaces"]["port7"]["vlans"] = [40]
+        self.m["equipements"]["commutateur"]["interfaces"]["port7"].update(vlan=20, vlans=[40])
         port = self.synchroniser(self.m, {})["ressources_physiques"]["commutateur"]["interfaces"]["port7"]
         self.assertEqual((port["mode"], port["vlans_autorises"], port["vlan_id"]), ("trunk", ["VLAN40"], "VLAN20"))
 
