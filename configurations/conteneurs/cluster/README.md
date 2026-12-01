@@ -24,10 +24,16 @@ priorités, IP des services). Le compose de l'agent est généré lui aussi (`~/
 |---|---|
 | Démarrage d'un nœud | Il démarre en BACKUP sans rien arrêter. Le nœud de plus forte priorité (pi31 : 100, pi32 : 90) devient maître s'il n'y en a pas. |
 | Service planté sur le maître | Sonde en échec 3 fois de suite (~30 s) : le maître passe en **FAULT**, lâche la VIP et arrête ses services ; le passif devient maître. |
-| Maître éteint, ou agent arrêté | L'agent arrête ses services en partant (`notify_stop`) ; le passif devient maître en 1 à 3 s. |
+| Maître éteint, ou agent arrêté | L'agent arrête ses services en partant (`notify_stop`) ; le passif prend la VIP en 1 à 3 s, puis attend que les IP de service soient libres (l'automate met ~8 s à s'arrêter) avant de démarrer. Mesuré le 2026-12-01 : procédé arrêté ~15 s ; vu du poste, Modbus coupé 21 s, OPC-UA 35 s. |
 | Nouveau maître | Avant de démarrer, il vérifie par ARP (`arping -D`) que chaque IP de service est libre sur le terrain, et attend jusqu'à 90 s. Il ne démarre jamais un service dont l'IP répond encore ailleurs. |
 | Retour de l'ancien maître | Il reste passif (`nopreempt`) : pas de reprise automatique. Retour sur pi31 : geste explicite (voir `netbox/README.md`). |
 | Doublon quelle qu'en soit la cause | Le garde-fou du nœud sans VIP arrête ses services en moins de 20 s. |
+| `netplan apply` / `try` sur le maître | La VIP est conservée : l'interface VRRP est `critical` (networkd `KeepConfiguration=true`, lot V). Sans ce réglage, networkd retirait la VIP et le garde-fou arrêtait le procédé. |
+
+**Redémarrer un nœud** : d'abord le rendre passif. Sur le maître, `docker stop ha-cluster` (bascule contrôlée, §5 du
+modop), vérifier que l'autre nœud a la VIP et les services, puis `docker start ha-cluster` (il reste passif,
+`nopreempt`) **avant** de redémarrer : un agent arrêté à la main n'est pas relancé par Docker au démarrage
+(`unless-stopped`). Au démarrage, le nœud revient passif.
 
 L'automate et le simulateur sont en `restart: "no"` et **créés d'avance** sur les deux nœuds
 (`docker compose create`) : l'agent ne fait que `docker start` / `docker stop`. Après chaque bascule, le procédé
@@ -44,6 +50,7 @@ repart à froid : relancer « Marche » dans le SCADA.
 | Contrôle ARP avant démarrage | Le nouveau maître démarrait avant que l'ancien ait fini d'arrêter : doublon de quelques secondes (2026-11-23, audit H6). |
 | `notify_stop` + `stop_grace_period: 30s` | L'arrêt de l'agent laissait tourner les services pendant que le passif démarrait les siens. |
 | `nopreempt` | Évite les allers-retours (deux redémarrages à froid) et les bascules en boucle (audit H2). |
+| Interface VRRP `critical` dans netplan (généré) | `systemd-networkd` retirait la VIP à chaque application de netplan (constat du 2026-12-01, écart E14, lot V). |
 | Sonde `interval 10 / timeout 8 / fall 3` | Un Pi 3B chargé dépassait les délais : bascules intempestives. |
 | Chargeur limité à `~/images` | Un `.tar` déposé par FTP pouvait remplacer une image (audit, constat n°1). |
 
