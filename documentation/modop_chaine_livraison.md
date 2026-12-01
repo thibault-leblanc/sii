@@ -7,7 +7,7 @@
 | Public | agents Claude Code (VS Code, poste d'administration) et administrateur |
 | Règles permanentes | `CLAUDE.md` à la racine : elles priment sur ce document |
 | Cible | `documentation/architecture_reference.md` |
-| Statut | lots 0, S et A faits ; lot R : phases 0 à 3 faites, phase 4 à venir (journal d'exploitation) |
+| Statut | lots 0, S, A et R faits ; prochains : V, puis déplacement des services, B (journal d'exploitation) |
 
 ## 1. Objectif et architecture cible
 

@@ -34,8 +34,9 @@ L'infrastructure est décrite dans **NetBox (source de vérité)** ; tous les fi
 
 Chaîne de conduite : **SCADA → OPC-UA → automate → Modbus TCP → simulateur** (et retour des mesures).
 
-Les VLAN 40 à 70 existent sur le pare-feu et le commutateur mais n'ont encore aucun hôte : ce sont les zones de la
-cible (`documentation/architecture_reference.md`, §3), peuplées au fil du lot R et des suivants.
+Les VLAN 40 à 70 sont les zones de la cible (`documentation/architecture_reference.md`, §3) : créées sur le pare-feu
+et le commutateur, les Pi y sont raccordés (192.168.70.10 à .12 ; réseaux de conteneurs `vlan40` et `vlan50` sur
+pi51) ; aucun service n'y est encore déplacé.
 
 ## Plan du dépôt
 

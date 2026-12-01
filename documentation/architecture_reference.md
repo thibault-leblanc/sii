@@ -45,10 +45,10 @@ Cible : page « Cible » de `archi_plateforme.drawio` (D9). VLAN n = 192.168.n.0
 | Plateforme | VLAN10 | Adresses d'administration des nœuds, du commutateur et du pare-feu ; ni conteneur, ni service du SII | Oui (porte encore HA et registre, E13) |
 | Terrain (niveaux 0 et 1) | VLAN20 | Simulateur, patte E/S de l'automate ; aucun flux routé | Oui |
 | Automatisme (niveau 1) | VLAN30 | Patte OPC-UA de l'automate | Oui (porte encore SCADA et FTP, E13) |
-| Supervision (niveau 2) | VLAN40 | SCADA, passerelle MQTT | Créée, sans hôte (lot R) |
-| Opérations et données (niveau 3) | VLAN50 | Broker UNS, historien, tableaux de bord, fichiers métier | Créée, sans hôte (lot R) |
+| Supervision (niveau 2) | VLAN40 | SCADA, passerelle MQTT | Créée, pi51 raccordé, sans service (lot R) |
+| Opérations et données (niveau 3) | VLAN50 | Broker UNS, historien, tableaux de bord, fichiers métier | Créée, pi51 raccordé, sans service (lot R) |
 | Postes IHM | VLAN60 | Terminaux clients des niveaux 2 et 3 | Créée, sans hôte (lot R) |
-| Infrastructure SII (transverse) | VLAN70 | NetBox, dépôt et forge, registre, HA (VIP), Ansible, DNS, temps, supervision, GIA | Créée, sans hôte (lot R) |
+| Infrastructure SII (transverse) | VLAN70 | NetBox, dépôt et forge, registre, HA (VIP), Ansible, DNS, temps, supervision, GIA | Créée, pi31, pi32, pi51 raccordés (.70.10 à .12), sans service (lot R) |
 | Externe / sas | Réseau de la box | Poste d'administration | Oui |
 
 | Conduit autorisé en cible (source → destination) | Protocole | État |
@@ -143,7 +143,7 @@ Une brique est **terminée** quand les six preuves existent et que son retour ar
 | D6 | UNS MQTT, nommage inspiré d'ISA-95 | Retenue | Découplage producteurs et consommateurs |
 | D7 | Zone Opérations dédiée (VLAN40) plutôt que le VLAN30 | Remplacée par D9 | |
 | D8 | Hébergement de NetBox et de la forge | À décider | Serveur dédié ou pi51 selon la RAM |
-| D9 | Sept zones, VLAN10 à VLAN70 (§3, schéma Cible) | **Retenue** (2026-12-01), en cours : zones créées, Pi à raccorder (lot R phase 4) | Un niveau par zone ; le VLAN10 ne porte plus que l'existence physique |
+| D9 | Sept zones, VLAN10 à VLAN70 (§3, schéma Cible) | **Appliquée** pour le réseau (lot R, 2026-12-01) ; services à déplacer (E13) | Un niveau par zone ; le VLAN10 ne porte plus que l'existence physique |
 | D10 | Pare-feu : VLAN10 en accès, VLAN 20 à 70 sur un trunk | **Appliquée** (2026-12-01, lot R phases 1 à 3) | 4 ports seulement ; le VLAN10 reste joignable si le trunk est en erreur |
 
 ## 7. Écarts connus
