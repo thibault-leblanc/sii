@@ -3,7 +3,7 @@
     "nom_plateforme": "SII_PLATEFORME",
     "description": "Ontologie IaaC - Système d'Information Industriel. Synchronisée depuis NetBox (netbox/outils/vers_iaac.py) ; les champs ajoutés à la main sont conservés.",
     "source_de_verite": "NetBox (export : netbox/donnees/sii.yaml)",
-    "derniere_mise_a_jour": "2026-11-26"
+    "derniere_mise_a_jour": "2026-12-01"
   },
   "reseaux_globaux": {
     "VLAN10": {
@@ -28,6 +28,32 @@
       "sous_reseau": "192.168.30.0/24",
       "passerelle": "192.168.30.1",
       "plage_macvlan": "192.168.30.16/28"
+    },
+    "VLAN40": {
+      "nom": "VLAN40",
+      "id": 40,
+      "description": "Réseau Supervision (SCADA, passerelle MQTT), niveau 2",
+      "sous_reseau": "192.168.40.0/24",
+      "plage_macvlan": "192.168.40.16/28"
+    },
+    "VLAN50": {
+      "nom": "VLAN50",
+      "id": 50,
+      "description": "Réseau Opérations et données (broker UNS, historien, tableaux de bord, fichiers métier), niveau 3",
+      "sous_reseau": "192.168.50.0/24",
+      "plage_macvlan": "192.168.50.16/28"
+    },
+    "VLAN60": {
+      "nom": "VLAN60",
+      "id": 60,
+      "description": "Réseau Postes IHM (clients des niveaux 2 et 3)",
+      "sous_reseau": "192.168.60.0/24"
+    },
+    "VLAN70": {
+      "nom": "VLAN70",
+      "id": 70,
+      "description": "Réseau Infrastructure SII (NetBox, dépôt, registre, HA, Ansible, DNS, temps)",
+      "sous_reseau": "192.168.70.0/24"
     }
   },
   "clusters": {

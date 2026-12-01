@@ -25,6 +25,24 @@ vlans:
     description: Réseau Supervision (OPC-UA/SCADA) CIM2-CIM3
     prefixe: 192.168.30.0/24
     plage_macvlan: 192.168.30.16/28
+  40:
+    nom: VLAN40
+    description: Réseau Supervision (SCADA, passerelle MQTT), niveau 2
+    prefixe: 192.168.40.0/24
+    plage_macvlan: 192.168.40.16/28
+  50:
+    nom: VLAN50
+    description: Réseau Opérations et données (broker UNS, historien, tableaux de bord, fichiers métier), niveau 3
+    prefixe: 192.168.50.0/24
+    plage_macvlan: 192.168.50.16/28
+  60:
+    nom: VLAN60
+    description: Réseau Postes IHM (clients des niveaux 2 et 3)
+    prefixe: 192.168.60.0/24
+  70:
+    nom: VLAN70
+    description: Réseau Infrastructure SII (NetBox, dépôt, registre, HA, Ansible, DNS, temps)
+    prefixe: 192.168.70.0/24
 roles:
   commutateur:
     nom: Commutateur
