@@ -104,18 +104,23 @@ equipements:
         - 10
         - 20
         - 30
+        - 70
         description: trunk pi31
       port4:
         vlans:
         - 10
         - 20
         - 30
+        - 70
         description: trunk pi32
       port5:
         vlans:
         - 10
         - 20
         - 30
+        - 40
+        - 50
+        - 70
         description: trunk pi51
       port6:
         vlan: 10
@@ -203,6 +208,7 @@ equipements:
         - 10
         - 20
         - 30
+        - 70
         cable: commutateur/port3
       eth0.10:
         parent: eth0
@@ -215,6 +221,10 @@ equipements:
       eth0.30:
         parent: eth0
         vlan: 30
+      eth0.70:
+        parent: eth0
+        vlan: 70
+        ip: 192.168.70.10/24
     ports:
       ssh:
         proto: tcp
@@ -240,6 +250,7 @@ equipements:
         - 10
         - 20
         - 30
+        - 70
         cable: commutateur/port4
       eth0.10:
         parent: eth0
@@ -252,6 +263,10 @@ equipements:
       eth0.30:
         parent: eth0
         vlan: 30
+      eth0.70:
+        parent: eth0
+        vlan: 70
+        ip: 192.168.70.11/24
     ports:
       ssh:
         proto: tcp
@@ -278,6 +293,9 @@ equipements:
         - 10
         - 20
         - 30
+        - 40
+        - 50
+        - 70
         cable: commutateur/port5
       eth0.10:
         parent: eth0
@@ -290,6 +308,16 @@ equipements:
       eth0.30:
         parent: eth0
         vlan: 30
+      eth0.40:
+        parent: eth0
+        vlan: 40
+      eth0.50:
+        parent: eth0
+        vlan: 50
+      eth0.70:
+        parent: eth0
+        vlan: 70
+        ip: 192.168.70.12/24
     ports:
       ssh:
         proto: tcp
