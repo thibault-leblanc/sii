@@ -1,7 +1,7 @@
 # Export de NetBox par netbox/outils/exporter.py. NetBox fait foi : modifier NetBox,
 # puis relancer l'export. Les points à vérifier (a_verifier) ne vivent pas dans NetBox.
 a_verifier:
-- 'Pare-feu : fabricant, modèle et noms réels des interfaces (wan, vlan10, vlan20, vlan30).'
+- 'Pare-feu : fabricant et modèle du matériel (pfSense, 4 ports igc0 à igc3).'
 - 'Clients FTP réels des VLAN20 et VLAN30 : aucun n''est déclaré.'
 - Système et modèle du poste d'administration.
 site:
@@ -118,8 +118,13 @@ equipements:
         vlan: 10
         description: pare-feu VLAN10
       port7:
+        vlans:
+        - 40
+        - 50
+        - 60
+        - 70
         vlan: 20
-        description: pare-feu VLAN20
+        description: 'pare-feu igc2 : VLAN20 natif, 40 à 70 étiquetés'
       port8:
         vlan: 30
         description: pare-feu VLAN30
@@ -128,20 +133,49 @@ equipements:
     role: pare-feu
     description: Segmentation infrastructure / extérieur, passerelle de chaque VLAN
     interfaces:
-      vlan10:
+      igc0:
+        ip: 192.168.1.200/24
+        description: WAN
+      igc1:
         vlan: 10
         ip: 192.168.10.1/24
+        description: VLAN10
         cable: commutateur/port6
-      vlan20:
+      igc2:
+        vlans:
+        - 40
+        - 50
+        - 60
+        - 70
         vlan: 20
         ip: 192.168.20.1/24
+        description: VLAN20 natif, trunk 40 à 70
         cable: commutateur/port7
-      vlan30:
+      igc2.40:
+        parent: igc2
+        vlan: 40
+        ip: 192.168.40.1/24
+        description: VLAN40
+      igc2.50:
+        parent: igc2
+        vlan: 50
+        ip: 192.168.50.1/24
+        description: VLAN50
+      igc2.60:
+        parent: igc2
+        vlan: 60
+        ip: 192.168.60.1/24
+        description: VLAN60
+      igc2.70:
+        parent: igc2
+        vlan: 70
+        ip: 192.168.70.1/24
+        description: VLAN70
+      igc3:
         vlan: 30
         ip: 192.168.30.1/24
+        description: VLAN30
         cable: commutateur/port8
-      wan:
-        ip: 192.168.1.200/24
   pi31:
     type: rpi-3b
     role: noeud-fonctionnel

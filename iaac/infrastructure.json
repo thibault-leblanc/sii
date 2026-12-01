@@ -34,6 +34,7 @@
       "id": 40,
       "description": "Réseau Supervision (SCADA, passerelle MQTT), niveau 2",
       "sous_reseau": "192.168.40.0/24",
+      "passerelle": "192.168.40.1",
       "plage_macvlan": "192.168.40.16/28"
     },
     "VLAN50": {
@@ -41,19 +42,22 @@
       "id": 50,
       "description": "Réseau Opérations et données (broker UNS, historien, tableaux de bord, fichiers métier), niveau 3",
       "sous_reseau": "192.168.50.0/24",
+      "passerelle": "192.168.50.1",
       "plage_macvlan": "192.168.50.16/28"
     },
     "VLAN60": {
       "nom": "VLAN60",
       "id": 60,
       "description": "Réseau Postes IHM (clients des niveaux 2 et 3)",
-      "sous_reseau": "192.168.60.0/24"
+      "sous_reseau": "192.168.60.0/24",
+      "passerelle": "192.168.60.1"
     },
     "VLAN70": {
       "nom": "VLAN70",
       "id": 70,
       "description": "Réseau Infrastructure SII (NetBox, dépôt, registre, HA, Ansible, DNS, temps)",
-      "sous_reseau": "192.168.70.0/24"
+      "sous_reseau": "192.168.70.0/24",
+      "passerelle": "192.168.70.1"
     }
   },
   "clusters": {
@@ -131,9 +135,15 @@
         },
         "port7": {
           "type": "physique",
-          "mode": "access",
+          "mode": "trunk",
+          "vlans_autorises": [
+            "VLAN40",
+            "VLAN50",
+            "VLAN60",
+            "VLAN70"
+          ],
           "vlan_id": "VLAN20",
-          "description": "pare-feu VLAN20"
+          "description": "pare-feu igc2 : VLAN20 natif, 40 à 70 étiquetés"
         },
         "port8": {
           "type": "physique",
@@ -150,32 +160,74 @@
       "fonction": "Segmentation infrastructure / extérieur, passerelle de chaque VLAN",
       "marque": "A vérifier",
       "modele": "Pare-feu (à vérifier)",
-      "ip_gestion": "192.168.10.1",
+      "ip_gestion": "192.168.1.200",
       "interfaces": {
-        "vlan10": {
+        "igc0": {
+          "type": "physique",
+          "ip": "192.168.1.200/24",
+          "description": "WAN"
+        },
+        "igc1": {
           "type": "physique",
           "mode": "access",
           "vlan_id": "VLAN10",
           "ip": "192.168.10.1/24",
-          "liaison_physique": "commutateur/port6"
+          "liaison_physique": "commutateur/port6",
+          "description": "VLAN10"
         },
-        "vlan20": {
+        "igc2": {
           "type": "physique",
-          "mode": "access",
+          "mode": "trunk",
+          "vlans_autorises": [
+            "VLAN40",
+            "VLAN50",
+            "VLAN60",
+            "VLAN70"
+          ],
           "vlan_id": "VLAN20",
           "ip": "192.168.20.1/24",
-          "liaison_physique": "commutateur/port7"
+          "liaison_physique": "commutateur/port7",
+          "description": "VLAN20 natif, trunk 40 à 70"
         },
-        "vlan30": {
+        "igc2.40": {
+          "type": "virtuelle",
+          "mode": "access",
+          "vlan_id": "VLAN40",
+          "ip": "192.168.40.1/24",
+          "parent": "igc2",
+          "description": "VLAN40"
+        },
+        "igc2.50": {
+          "type": "virtuelle",
+          "mode": "access",
+          "vlan_id": "VLAN50",
+          "ip": "192.168.50.1/24",
+          "parent": "igc2",
+          "description": "VLAN50"
+        },
+        "igc2.60": {
+          "type": "virtuelle",
+          "mode": "access",
+          "vlan_id": "VLAN60",
+          "ip": "192.168.60.1/24",
+          "parent": "igc2",
+          "description": "VLAN60"
+        },
+        "igc2.70": {
+          "type": "virtuelle",
+          "mode": "access",
+          "vlan_id": "VLAN70",
+          "ip": "192.168.70.1/24",
+          "parent": "igc2",
+          "description": "VLAN70"
+        },
+        "igc3": {
           "type": "physique",
           "mode": "access",
           "vlan_id": "VLAN30",
           "ip": "192.168.30.1/24",
-          "liaison_physique": "commutateur/port8"
-        },
-        "wan": {
-          "type": "physique",
-          "ip": "192.168.1.200/24"
+          "liaison_physique": "commutateur/port8",
+          "description": "VLAN30"
         }
       }
     },

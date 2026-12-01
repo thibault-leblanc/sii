@@ -15,6 +15,7 @@ Règles d'un script de migration :
 | `2026-11-26_cablage_commutateur.py` | Câblage confirmé par l'administrateur : port 5 en trunk 10/20/30 câblé à pi51, port 2 (vide) retiré. |
 | `2026-11-26_registre.py` | Service `registre` (`registry:3.1.2`) dans le cluster `infra`, publié sur `192.168.10.12:5000`, tcp/5000 pour le poste, pi31 et pi32 (lot A). |
 | `2026-12-01_zones_40_a_70.py` | VLAN 40 à 70 de la cible (D9), préfixes, plages macvlan des zones 40 et 50 ; « réservés » jusqu'à leur création (`--actifs`, lot R phase 1). |
+| `2026-12-01_trunk_pare_feu.py` | Interfaces du pare-feu à leur nom réel (`igc0` à `igc3`) ; `igc2` et `port7` mixtes (VLAN20 natif, 40 à 70 étiquetés) ; passerelles `igc2.40` à `igc2.70` (lot R phase 1). |
 
 Les changements ponctuels (une description, une IP) peuvent se faire dans l'interface de NetBox, suivis de
 `synchro.py`.
