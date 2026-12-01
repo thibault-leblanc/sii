@@ -109,7 +109,8 @@
           "vlans_autorises": [
             "VLAN10",
             "VLAN20",
-            "VLAN30"
+            "VLAN30",
+            "VLAN70"
           ],
           "description": "trunk pi31"
         },
@@ -119,7 +120,8 @@
           "vlans_autorises": [
             "VLAN10",
             "VLAN20",
-            "VLAN30"
+            "VLAN30",
+            "VLAN70"
           ],
           "description": "trunk pi32"
         },
@@ -129,7 +131,10 @@
           "vlans_autorises": [
             "VLAN10",
             "VLAN20",
-            "VLAN30"
+            "VLAN30",
+            "VLAN40",
+            "VLAN50",
+            "VLAN70"
           ],
           "description": "trunk pi51"
         },
@@ -285,7 +290,8 @@
           "vlans_autorises": [
             "VLAN10",
             "VLAN20",
-            "VLAN30"
+            "VLAN30",
+            "VLAN70"
           ],
           "liaison_physique": "commutateur/port3"
         },
@@ -306,6 +312,13 @@
           "type": "virtuelle",
           "mode": "access",
           "vlan_id": "VLAN30",
+          "parent": "eth0"
+        },
+        "eth0.70": {
+          "type": "virtuelle",
+          "mode": "access",
+          "vlan_id": "VLAN70",
+          "ip": "192.168.70.10/24",
           "parent": "eth0"
         }
       },
@@ -351,7 +364,8 @@
           "vlans_autorises": [
             "VLAN10",
             "VLAN20",
-            "VLAN30"
+            "VLAN30",
+            "VLAN70"
           ],
           "liaison_physique": "commutateur/port4"
         },
@@ -372,6 +386,13 @@
           "type": "virtuelle",
           "mode": "access",
           "vlan_id": "VLAN30",
+          "parent": "eth0"
+        },
+        "eth0.70": {
+          "type": "virtuelle",
+          "mode": "access",
+          "vlan_id": "VLAN70",
+          "ip": "192.168.70.11/24",
           "parent": "eth0"
         }
       },
@@ -421,7 +442,10 @@
           "vlans_autorises": [
             "VLAN10",
             "VLAN20",
-            "VLAN30"
+            "VLAN30",
+            "VLAN40",
+            "VLAN50",
+            "VLAN70"
           ],
           "liaison_physique": "commutateur/port5"
         },
@@ -442,6 +466,25 @@
           "type": "virtuelle",
           "mode": "access",
           "vlan_id": "VLAN30",
+          "parent": "eth0"
+        },
+        "eth0.40": {
+          "type": "virtuelle",
+          "mode": "access",
+          "vlan_id": "VLAN40",
+          "parent": "eth0"
+        },
+        "eth0.50": {
+          "type": "virtuelle",
+          "mode": "access",
+          "vlan_id": "VLAN50",
+          "parent": "eth0"
+        },
+        "eth0.70": {
+          "type": "virtuelle",
+          "mode": "access",
+          "vlan_id": "VLAN70",
+          "ip": "192.168.70.12/24",
           "parent": "eth0"
         }
       },

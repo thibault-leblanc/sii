@@ -18,6 +18,7 @@ Règles d'un script de migration :
 | `2026-12-01_trunk_pare_feu.py` | Interfaces du pare-feu à leur nom réel (`igc0` à `igc3`) ; `igc2` et `port7` mixtes (VLAN20 natif, 40 à 70 étiquetés) ; passerelles `igc2.40` à `igc2.70` (lot R phase 1). |
 | `2026-12-01_vlan30_sur_trunk.py` | Passerelle VLAN30 sur `igc2.30`, `igc3` libre, `port7` porte aussi le 30 ; `port2` redéclaré (accès VLAN10, secours du poste) (lot R phase 2). |
 | `2026-12-01_vlan20_etiquete.py` | Trunk `igc2` / `port7` entièrement étiqueté (20 à 70), passerelle `.20.1` sur `igc2.20`, `port8` libre (lot R phase 3). |
+| `2026-12-01_pi_zones.py` | Raccordement des Pi : `eth0.70` sur pi31, pi32, pi51 (.70.10 à .12, sans passerelle), `eth0.40` et `eth0.50` sur pi51 (macvlan) ; ports 3 à 5 du commutateur (lot R phase 4). |
 
 Les changements ponctuels (une description, une IP) peuvent se faire dans l'interface de NetBox, suivis de
 `synchro.py`.

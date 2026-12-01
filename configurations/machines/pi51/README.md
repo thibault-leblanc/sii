@@ -15,10 +15,13 @@
 
 | Interface | VLAN | IP | Câble |
 |---|---|---|---|
-| `eth0` | trunk 10, 20, 30 |  | commutateur/port5 |
+| `eth0` | trunk 10, 20, 30, 40, 50, 70 |  | commutateur/port5 |
 | `eth0.10` | 10 | 192.168.10.12/24 |  |
 | `eth0.20` | 20 |  |  |
 | `eth0.30` | 30 |  |  |
+| `eth0.40` | 40 |  |  |
+| `eth0.50` | 50 |  |  |
+| `eth0.70` | 70 | 192.168.70.12/24 |  |
 
 ## Services
 

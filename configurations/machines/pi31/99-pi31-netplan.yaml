@@ -26,3 +26,9 @@ network:
     eth0.30:
       id: 30
       link: eth0
+    eth0.70:
+      id: 70
+      link: eth0
+      dhcp4: false
+      addresses:
+      - 192.168.70.10/24
