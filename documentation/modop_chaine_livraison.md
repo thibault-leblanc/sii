@@ -7,7 +7,7 @@
 | Public | agents Claude Code (VS Code, poste d'administration) et administrateur |
 | Règles permanentes | `CLAUDE.md` à la racine : elles priment sur ce document |
 | Cible | `documentation/architecture_reference.md` |
-| Statut | à exécuter, rien n'est encore fait |
+| Statut | lots 0, S et A faits ; lot R en cours (journal d'exploitation) |
 
 ## 1. Objectif et architecture cible
 
@@ -61,15 +61,15 @@ Un lot à la fois, une branche par lot, validation de l'administrateur avant le 
 |---|---|---|
 | 0 | État des lieux | |
 | A | Registre | 0 |
-| B | Images versionnées | A |
+| R | Réseau : zones 40 à 70 (référence, D9 et D10) | A |
+| B | Images versionnées | R (adresse finale du registre) |
 | C | Dépôt local, Ansible, fiches de brique | B |
 | D | Services de base locaux | C |
 | E | NetBox, forge et CI sur la plateforme | C, décision serveur |
 | F | Coupure d'internet : préparation et répétition | D, E, sur demande de l'administrateur |
 | S | Schéma d'architecture draw.io (documentaire) | 0 |
 
-L'étape 2 (UNS) peut commencer après le lot C. La zone du niveau 3 (référence, D7) se décide à ce moment-là : aucun
-lot de ce document ne crée de VLAN.
+L'étape 2 (UNS) peut commencer après le lot C. Les zones de la cible (référence, D9) sont créées au lot R.
 
 ## Lot 0 : état des lieux (lecture seule)
 
@@ -104,6 +104,34 @@ tirée par pi32 ; conteneurs inchangés ; `curl http://192.168.10.12:5000/v2/_ca
 un redémarrage de pi51 (avec accord) ; 0 écart.
 
 **Retour arrière** : retirer le service par migration, restaurer `daemon.json`, `reload`.
+
+## Lot R : réseau (zones 40 à 70)
+
+Cible : référence §3, D9 et D10 ; schéma, page Cible. Le pare-feu a 4 ports (WAN, VLAN10, VLAN20, VLAN30) : le trunk
+se construit sur le port du VLAN20, le port du VLAN30 se libère. Gestes sur pfSense et le commutateur : par
+l'administrateur, guidé ; contrôle entre chaque phase. Le procédé et la conduite ne passent pas par le pare-feu
+(Modbus interne à pi31, OPC-UA par le commutateur) : seuls les flux routés sont exposés.
+
+0. **Préparation** (sans impact) : sauvegardes NetBox (`pg_dump`), pfSense (export XML) et commutateur, hors git
+   (`D:\Documents\Cyber\sauvegardes\`) ; référence de non-régression complétée des flux routés (poste → SCADA 1881,
+   OPC-UA 4840, Modbus 502, registre 5000 ; synchro rsync) ; migration NetBox des VLAN 40 à 70.
+1. **Nouveaux VLAN** (sans impact) : VLAN 40 à 70 créés sur le commutateur, étiquetés sur le seul port du pare-feu
+   VLAN20 (qui reste non étiqueté en 20) ; sur pfSense, VLAN 40 à 70 sur la carte du VLAN20, interfaces sans règle.
+   Retour arrière : les supprimer.
+2. **VLAN30 sur le trunk** (coupure de quelques secondes du routage VLAN30) : interface VLAN30 de pfSense réaffectée
+   au sous-VLAN 30 de la carte du trunk (ses règles suivent) ; sur le commutateur, 30 étiqueté sur le port du trunk,
+   retiré de l'ancien port. Retour arrière : l'inverse, procédure écrite avant le geste.
+3. **VLAN20 étiqueté** (facultatif, même méthode) : plus de port mixte ; le port libéré sert de secours.
+4. **Raccordement des Pi** : NetBox d'abord (interface VLAN70 avec IP sans passerelle sur pi31, pi32, pi51 ;
+   VLAN40 et 50 sans IP et réseaux macvlan sur pi51) ; VLAN étiquetés sur les ports des Pi ; netplan publié puis
+   `sudo netplan try` (retour automatique sans confirmation), un Pi à la fois : pi32, pi51, pi31. Si l'application
+   de netplan fait tomber la VIP ou les réseaux macvlan sur pi32 ou pi51, bascule HA vers pi32 avant pi31 (§5).
+   Retour arrière : netplan précédent (copie `.~N~` sur le nœud, et git), `netplan apply`.
+
+**Recette** : à chaque phase, la référence (§4) et les flux routés de la phase 0 sont retrouvés ; en fin de lot,
+chaque passerelle `.n.1` répond depuis le nœud qui porte le VLAN, ping entre nœuds en `.70.x`, `derive.py` 0 écart.
+Le déplacement des services (registre et VIP en 70, SCADA en 40, fichiers métier en 50) suit, service par service ;
+le registre d'abord, avant le lot B.
 
 ## Lot B : images versionnées
 

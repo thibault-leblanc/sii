@@ -38,23 +38,36 @@ vers le SCADA).
 La segmentation s'inspire de la norme. Aucune analyse de risque ni niveau de sécurité cible (SL-T) n'est établi :
 ne pas la présenter comme conforme.
 
-| Zone | Réseau | Contenu |
-|---|---|---|
-| Terrain | VLAN20 | Simulateur, interface terrain de l'automate |
-| Contrôle et supervision | VLAN30 | OPC-UA de l'automate, SCADA |
-| Administration et socle | VLAN10 | Nœuds, HA, déploiement |
-| Opérations (niveau 3) | VLAN40, **envisagé** (§6) | Broker, historien, tableaux de bord |
-| Externe / sas | Réseau de la box | Poste d'administration |
+Cible : page « Cible » de `archi_plateforme.drawio` (D9). VLAN n = 192.168.n.0/24, passerelle .1 (pare-feu).
 
-| Conduit autorisé en cible | Protocole | État |
+| Zone | Réseau | Contenu en cible | Existe |
+|---|---|---|---|
+| Plateforme | VLAN10 | Adresses d'administration des nœuds, du commutateur et du pare-feu ; ni conteneur, ni service du SII | Oui (porte encore HA et registre, E13) |
+| Terrain (niveaux 0 et 1) | VLAN20 | Simulateur, patte E/S de l'automate ; aucun flux routé | Oui |
+| Automatisme (niveau 1) | VLAN30 | Patte OPC-UA de l'automate | Oui (porte encore SCADA et FTP, E13) |
+| Supervision (niveau 2) | VLAN40 | SCADA, passerelle MQTT | Lot R |
+| Opérations et données (niveau 3) | VLAN50 | Broker UNS, historien, tableaux de bord, fichiers métier | Lot R |
+| Postes IHM | VLAN60 | Terminaux clients des niveaux 2 et 3 | Lot R |
+| Infrastructure SII (transverse) | VLAN70 | NetBox, dépôt et forge, registre, HA (VIP), Ansible, DNS, temps, supervision, GIA | Lot R |
+| Externe / sas | Réseau de la box | Poste d'administration | Oui |
+
+| Conduit autorisé en cible (source → destination) | Protocole | État |
 |---|---|---|
-| Automate → simulateur | Modbus TCP 502 | En place |
-| SCADA → automate | OPC-UA 4840 | En place |
-| Passerelle UNS → automate (lecture) | OPC-UA 4840 | À créer |
-| Passerelle et consommateurs → broker | MQTT 1883 | À créer |
-| Nœuds → registre | HTTP 5000 | À créer |
-| pi51 → nœuds (déploiement) | SSH 22 | À créer |
-| Sas → NetBox, registre, dépôt, IHM | HTTP, SSH | Partiel |
+| ① Automate → simulateur (interne VLAN20, non routé) | Modbus TCP 502 | En place |
+| ② SCADA (40) → automate (30) | OPC-UA 4840 | En place, interne VLAN30 |
+| ③ Passerelle (40) → automate (30), lecture | OPC-UA 4840 | À créer |
+| ④ Passerelle (40) → broker (50) | MQTT 1883 | À créer |
+| ⑤ Terminal (60) → SCADA (40) | HTTP 1881 | À créer |
+| ⑥ Terminal (60) → tableaux de bord (50) | HTTP | À créer |
+| ⑦ Ansible (70) → machines (10) | SSH 22 | À créer |
+| ⑧ Sas → plateforme (10) : nœuds, commutateur, pare-feu | SSH, HTTP | En place |
+| ⑨ Sas → infrastructure (70) : git, registre, NetBox | SSH, HTTP | Partiel (aujourd'hui en 10) |
+| Zones 40, 50, 60 → 70 | DNS 53, temps 123 (GIA plus tard) | À créer |
+
+Sans terminaux, le sas accède aux IHM des zones 40 et 50. Tout flux absent de ce tableau est à interdire en fin de
+chantier.
+
+Raccordement au pare-feu (D10) : un lien en accès pour le VLAN10, un trunk pour les VLAN 20 à 70.
 
 ## 4. Plans et chaîne de déploiement
 
@@ -128,8 +141,10 @@ Une brique est **terminée** quand les six preuves existent et que son retour ar
 | D4 | Ansible sur pi51, à la demande | Retenue | Sans agent, rejouable |
 | D5 | Build sur le sas dans un premier temps | Retenue | Dépendances de build hors plateforme |
 | D6 | UNS MQTT, nommage inspiré d'ISA-95 | Retenue | Découplage producteurs et consommateurs |
-| D7 | Zone Opérations dédiée (VLAN40) plutôt que le VLAN30 | **Envisagée, différée** | Sépare niveau 3 et contrôle ; à décider avant l'UNS (sinon broker en VLAN30) |
+| D7 | Zone Opérations dédiée (VLAN40) plutôt que le VLAN30 | Remplacée par D9 | |
 | D8 | Hébergement de NetBox et de la forge | À décider | Serveur dédié ou pi51 selon la RAM |
+| D9 | Sept zones, VLAN10 à VLAN70 (§3, schéma Cible) | **Retenue** (2026-12-01), lot R | Un niveau par zone ; le VLAN10 ne porte plus que l'existence physique |
+| D10 | Pare-feu : VLAN10 en accès, VLAN 20 à 70 sur un trunk | **Retenue** (2026-12-01), lot R | 4 ports seulement ; le VLAN10 reste joignable si le trunk est en erreur |
 
 ## 7. Écarts connus
 
@@ -137,7 +152,7 @@ Une brique est **terminée** quand les six preuves existent et que son retour ar
 |---|---|---|
 | E1 | VLAN20 ↔ VLAN30 et VLAN20/30 → VLAN10 ouverts en totalité | Audit de sécurité |
 | E2 | Le SCADA interroge directement le simulateur (audit P6) | Conservé à la demande |
-| E3 | pi51 cumule socle et conduite, présent sur trois VLAN | pi52 ou serveur dédié |
+| E3 | pi51 cumule socle et conduite, présent sur plusieurs VLAN | pi52 ou serveur dédié |
 | E4 | Réplication à travers les zones (audit D4) ; fichiers répliqués non consommés (D1) | Revoir le service de fichiers |
 | E5 | NetBox sur le sas | Mode opératoire, lot E |
 | E6 | Accès large du sas vers la plateforme | Avec la GIA |
@@ -147,3 +162,4 @@ Une brique est **terminée** quand les six preuves existent et que son retour ar
 | E10 | Images de la plateforme en `:latest` (`api-rincage-image`, `simu-rincage-image`, `agent-ha`, `agent-sync`, `serveur-ftp`) ; seul `scada-fuxa:1.3.3` est versionné ; images de base non figées : `alpine:latest` (serveur FTP, agent de synchro), `python:3.11-slim` (automate, simulateur), `frangoteam/fuxa:latest` (`scada-dev`) | Mode opératoire, lot B |
 | E11 | Le dépôt FTP du VLAN20 (`~/donnees/vlan20/donnees` sur pi51, répliqué sur pi31 et pi32) contient encore d'anciens artefacts de déploiement (`.tar`, compose, `config_cluster.json`) | Nettoyage avec accord (suppression) |
 | E12 | L'interface `iaac/` charge `vis-network` sans version (`unpkg.com/vis-network/...`) | À figer |
+| E13 | Services hors de leur zone cible : HA (VIP) et registre en VLAN10 (cible 70), SCADA en VLAN30 (cible 40), FTP en 20 et 30 (cible 50) | Lot R, puis déplacement service par service |
