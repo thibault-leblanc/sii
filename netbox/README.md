@@ -164,12 +164,18 @@ déclencherait des bascules en cascade (préemption, audit H2) et un risque de d
 **7.1 pi51** (indépendant du cluster) :
 
 ```sh
-sudo install -m 600 ~/99-pi51-netplan.yaml /etc/netplan/ && sudo netplan try   # Entrée pour confirmer ; sinon retour arrière en 120 s
+sudo netplan try --config-file ~/99-pi51-netplan.yaml   # Entrée pour confirmer ; sinon retour arrière en 120 s
+sudo install -m 600 ~/99-pi51-netplan.yaml /etc/netplan/ && sudo rm -f /etc/netplan/99-pi51-netplan.*.yaml
 sh ~/creation_vlan.sh
 docker load -i ~/agent-sync.tar
 for d in donnees-vlan-20 donnees-vlan-30 sync-vlan-20 sync-vlan-30; do (cd ~/$d && docker compose up -d); done
 docker ps
 ```
+
+Netplan : toujours `netplan try --config-file` (installer le fichier avant `netplan try` le laisse en place après un
+retour arrière) ; à la confirmation, netplan en dépose une copie horodatée dans `/etc/netplan` : la remplacer par le
+fichier au nom habituel (deuxième ligne). Jamais sur le nœud qui porte la VIP tant que son interface VRRP n'est pas
+`critical` (lot V : actif sur pi32, sur pi31 au prochain démarrage).
 
 Si `derive.py` montrait un service lancé depuis un autre dossier, faire d'abord `docker compose down` dans l'ancien
 dossier : sinon le nom du conteneur est déjà pris.
@@ -186,7 +192,8 @@ ssh pi31@192.168.10.10 'docker stop ha-cluster api-rincage sim-rincage; docker p
 **7.3 Sur pi31 puis sur pi32** (réseau, images, conteneurs créés **sans** démarrer) :
 
 ```sh
-sudo install -m 600 ~/99-$(hostname)-netplan.yaml /etc/netplan/ && sudo netplan try
+n=$(hostname); sudo netplan try --config-file ~/99-$n-netplan.yaml   # Entrée pour confirmer
+sudo install -m 600 ~/99-$n-netplan.yaml /etc/netplan/ && sudo rm -f /etc/netplan/99-$n-netplan.*.yaml
 sh ~/creation_vlan.sh
 for t in ~/images/*.tar; do docker load -i "$t"; done
 for d in api/rincage simulation/rincage ha-cluster; do (cd ~/$d && docker compose create); done
@@ -265,7 +272,8 @@ Depuis Git Bash, à la racine du repo (exemple : pi31) :
    `tar -C configurations/machines/pi31 --exclude=README.md --exclude=.genere-par-netbox -cf - . | ssh pi31@192.168.10.10 'tar -C ~ --no-overwrite-dir -xf -'`
    (ou `sh netbox/genere/publier.sh --appliquer` pour tous les nœuds).
 4. Images : `scp configurations/images/{api-rincage,sim-rincage,agent-ha}.tar pi31@192.168.10.10:images/`.
-5. Sur le nœud : `sudo install -m 600 ~/99-pi31-netplan.yaml /etc/netplan/ && sudo netplan try`,
+5. Sur le nœud : `sudo netplan try --config-file ~/99-pi31-netplan.yaml` (confirmer), puis
+   `sudo install -m 600 ~/99-pi31-netplan.yaml /etc/netplan/ && sudo rm -f /etc/netplan/99-pi31-netplan.*.yaml`,
    `sh ~/creation_vlan.sh`, `for t in ~/images/*.tar; do docker load -i "$t"; done`,
    `mkdir -p ~/donnees/vlan20/donnees ~/donnees/vlan30/donnees`,
    `docker compose create` dans `~/api/rincage` et `~/simulation/rincage`, puis

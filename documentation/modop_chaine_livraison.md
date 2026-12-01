@@ -7,7 +7,7 @@
 | Public | agents Claude Code (VS Code, poste d'administration) et administrateur |
 | Règles permanentes | `CLAUDE.md` à la racine : elles priment sur ce document |
 | Cible | `documentation/architecture_reference.md` |
-| Statut | lots 0, S, A et R faits ; prochains : V, puis déplacement des services, B (journal d'exploitation) |
+| Statut | lots 0, S, A, R et V faits ; prochains : déplacement du registre (VLAN70), puis B (journal d'exploitation) |
 
 ## 1. Objectif et architecture cible
 
@@ -126,7 +126,7 @@ l'administrateur, guidé ; contrôle entre chaque phase. Le procédé et la cond
 3. **VLAN20 étiqueté** (facultatif, même méthode) : plus de port mixte ; le port libéré sert de secours.
 4. **Raccordement des Pi** : NetBox d'abord (interface VLAN70 avec IP sans passerelle sur pi31, pi32, pi51 ;
    VLAN40 et 50 sans IP et réseaux macvlan sur pi51) ; VLAN étiquetés sur les ports des Pi ; netplan publié puis
-   `sudo netplan try` (retour automatique sans confirmation), un Pi à la fois : pi32, pi51, pi31. Si l'application
+   `sudo netplan try --config-file` (retour automatique sans confirmation), un Pi à la fois : pi32, pi51, pi31. Si l'application
    de netplan fait tomber la VIP ou les réseaux macvlan sur pi32 ou pi51, bascule HA vers pi32 avant pi31 (§5).
    Retour arrière : netplan précédent (copie `.~N~` sur le nœud, et git), `netplan apply`.
 
@@ -151,6 +151,11 @@ D'ici là : jamais de netplan sur le nœud qui porte la VIP (piège de `CLAUDE.m
 
 **Recette** : l'adresse témoin survit à `netplan try` sur le passif ; `derive.py` 0 écart ; procédure HA (§5)
 inchangée. **Retour arrière** : retirer le réglage par migration.
+
+**Fait le 2026-12-01** : `critical: true` généré pour l'interface de chaque groupe VRRP (networkd
+`KeepConfiguration=true`), sans nouveau champ NetBox ; essais sur pi32 (témoin conservé par `networkctl
+reconfigure`, `reload` et lors de la transition) ; actif sur pi32, installé sur pi31 sans application (effectif au
+prochain démarrage ou à une application de netplan). Méthode corrigée : `netplan try --config-file`.
 
 ## Lot B : images versionnées
 
