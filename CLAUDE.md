@@ -66,3 +66,5 @@ d'administration si c'est simple ; 3. accès direct depuis la plateforme, **seul
   - `journalctl --since` est en heure locale (CET), le journal d'exploitation en UTC ;
   - pfSense filtre à l'**entrée** : le trafic du poste d'administration est réglé sur l'onglet WAN ;
   - redémarrer l'agent HA d'un nœud arrête ses services (voulu) ; ne jamais `restart` Docker sur un nœud actif.
+  - `netplan apply` ou `netplan try` retire les adresses posées hors netplan (`systemd-networkd`) : jamais sur le
+    nœud qui porte la VIP (test du 2026-12-01 sur pi32).
