@@ -22,7 +22,7 @@ donnees/sii.yaml ──────────▶ NetBox ───────�
 | `outils/exporter.py` | Relit NetBox au format `sii.yaml`. `--comparer` vérifie l'aller-retour. |
 | `outils/importer.py` | Charge un modèle dans un NetBox **vide** (reconstruction). Ne plus l'utiliser sur l'instance en service. |
 | `outils/vers_iaac.py` | Synchronise `iaac/infrastructure.json` (ajouts manuels conservés). |
-| `outils/generer.py` | Produit **`configurations/machines/<noeud>/`** (versionné : netplan, macvlan, compose, `config_cluster.json`, configurations, fiche du nœud) et, hors git dans `genere/` : `<noeud>.amorcage/`, `matrice_flux.md`, `topologie.html`, `publier.sh`. |
+| `outils/generer.py` | Produit **`configurations/machines/<noeud>/`** (versionné : netplan, macvlan, compose, `config_cluster.json`, configurations, fiche du nœud), **`ansible/inventaire/`** (versionné) et, hors git dans `genere/` : `<noeud>.amorcage/`, `matrice_flux.md`, `topologie.html`, `publier.sh`. |
 | `outils/collecte.sh`, `outils/derive.py` | Relève l'état réel des nœuds et le compare au modèle (dérive). |
 | `migrations/` | Modifications de NetBox **datées, scriptées et relançables** (traçabilité des changements de modèle). |
 | `deploiement/docker-compose.override.yml` | Réglages locaux pour `netbox-docker`. |

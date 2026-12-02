@@ -354,6 +354,7 @@ services:
     description: Automate de contrôle et serveur OPC-UA
     source: configurations/conteneurs/api/rincage
     chemin: api/rincage
+    classe: C
     passerelle: vlan30
     fichiers:
       config_api.json: configurations/conteneurs/api/rincage/config_api.json
@@ -381,6 +382,7 @@ services:
     description: Serveur FTP, ingestion du réseau terrain
     source: configurations/conteneurs/donnees/serveur
     chemin: donnees-vlan-20
+    classe: B
     ip:
       vlan20: 192.168.20.30/24
     compose:
@@ -404,6 +406,7 @@ services:
     description: Serveur FTP, ingestion du réseau de supervision
     source: configurations/conteneurs/donnees/serveur
     chemin: donnees-vlan-30
+    classe: B
     ip:
       vlan30: 192.168.30.30/24
     compose:
@@ -427,6 +430,7 @@ services:
     description: Agent de haute disponibilité (keepalived), réseau de l'hôte
     source: configurations/conteneurs/cluster
     chemin: ha-cluster
+    classe: C
     compose:
       image: 192.168.70.20:5000/sii/agent-ha:1.0.0
       restart: unless-stopped
@@ -444,6 +448,7 @@ services:
     description: Registre d'images local (HTTP, sans authentification jusqu'à la GIA)
     source: configurations/conteneurs/registre
     chemin: registre
+    classe: B
     ip:
       vlan70: 192.168.70.20/24
     compose:
@@ -470,6 +475,7 @@ services:
     description: SCADA FUXA (IHM de conduite), client OPC-UA de l'automate
     source: configurations/conteneurs/scada
     chemin: scada
+    classe: B
     amorcage:
       appdata/settings.js: configurations/conteneurs/scada/donnees/settings.js
       appdata/mysettings.json: configurations/conteneurs/scada/donnees/mysettings.json
@@ -497,6 +503,7 @@ services:
     description: Simulation physique du tambour de rinçage
     source: configurations/conteneurs/sim/rincage
     chemin: simulation/rincage
+    classe: C
     fichiers:
       config_simu.json: configurations/conteneurs/sim/rincage/config_simu.json
     ip:
@@ -520,6 +527,7 @@ services:
     description: Agent rsync, réplication du VLAN20 vers le cluster fonctionnel
     source: configurations/conteneurs/donnees/agent-sync
     chemin: agent-sync/sync-vlan-20
+    classe: A
     ip:
       vlan20: 192.168.20.31/24
     compose:
@@ -537,6 +545,7 @@ services:
     description: Agent rsync, réplication du VLAN30 vers le cluster fonctionnel
     source: configurations/conteneurs/donnees/agent-sync
     chemin: agent-sync/sync-vlan-30
+    classe: A
     ip:
       vlan30: 192.168.30.31/24
     compose:

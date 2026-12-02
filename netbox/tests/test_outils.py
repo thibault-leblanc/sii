@@ -55,6 +55,13 @@ class TestModele(unittest.TestCase):
         erreurs, _ = valider(self.m)
         self.assertTrue(any("192.168.70.99" in e for e in erreurs), erreurs)
 
+    def test_classe_de_deploiement(self):
+        del self.m["services"]["registre"]["classe"]
+        self.m["services"]["api-rincage"]["classe"] = "A"
+        erreurs, _ = valider(self.m)
+        self.assertTrue(any("registre : 'classe'" in e for e in erreurs), erreurs)
+        self.assertTrue(any("api-rincage : service HA, classe C attendue" in e for e in erreurs), erreurs)
+
     def test_client_inconnu_detecte(self):
         self.m["services"]["sim-rincage"]["ports"]["modbus"]["clients"].append("fantome")
         erreurs, _ = valider(self.m)
@@ -224,12 +231,30 @@ class TestGeneration(unittest.TestCase):
                          ("192.168.20.31", "192.168.10.10", "oui"))  # audit D4
         self.assertEqual(lignes[("poste-admin", "api-rincage/opcua")]["destination"], "192.168.30.20")
 
+    def test_inventaire_ansible(self):
+        hosts = lire_yaml(self.f["inventaire/hosts.yml"])["all"]
+        self.assertEqual(sorted(hosts["children"]["fonctionnel"]["hosts"]), ["pi31", "pi32"])
+        self.assertEqual(hosts["vars"]["registre"], "192.168.70.20:5000")
+        pi51 = lire_yaml(self.f["inventaire/host_vars/pi51.yml"])
+        self.assertEqual((pi51["ansible_host"], pi51["ansible_user"]), ("192.168.10.12", "pi51"))
+        services = {s["nom"]: s for s in pi51["services"]}
+        self.assertEqual(services["scada"]["sauvegarde"], ["/home/pi51/scada/appdata"])
+        self.assertEqual(services["sync-vlan-20"]["sauvegarde"], [])  # classe A, volumes en lecture seule
+        self.assertTrue(services["donnees-vlan-20"]["env"])
+        self.assertIn({"dest": "scada/appdata/settings.js", "source": "configurations/conteneurs/scada/donnees/settings.js"},
+                      pi51["amorcage"])
+        # Services HA et agent : jamais dans la liste « pull, up -d » ; procédure HA par le groupe du cluster.
+        self.assertEqual(lire_yaml(self.f["inventaire/host_vars/pi31.yml"])["services"], [])
+        g = lire_yaml(self.f["inventaire/group_vars/fonctionnel.yml"])
+        self.assertEqual([s["nom"] for s in g["services_ha"]], ["api-rincage", "sim-rincage"])
+        self.assertEqual((g["agent_ha"]["nom"], g["vip"], g["maitre_nominal"]), ("ha-cluster", "192.168.10.251", "pi31"))
+
     def test_service_publie_sur_l_hote(self):
         # Sans IP macvlan, le service répond sur l'IP du nœud qui l'héberge (ex. registre sur 192.168.10.12:5000).
         m = copy.deepcopy(self.m)
         m["services"]["essai-hote"] = {
             "cluster": "infra", "description": "essai", "source": "configurations/conteneurs/cluster",
-            "chemin": "essai-hote",
+            "chemin": "essai-hote", "classe": "A",
             "compose": {"service": "essai-hote", "image": "essai:1.0", "container_name": "essai-hote",
                         "restart": "unless-stopped", "ports": ["192.168.10.12:5000:5000"]},
             "ports": {"http": {"proto": "tcp", "ports": [5000], "clients": ["pi31", "poste-admin"]}}}

@@ -11,6 +11,7 @@ et à la racine :
   matrice_flux.md                qui parle à qui, et quels flux traversent le pare-feu
   topologie.html                 vue graphique (à ouvrir dans un navigateur)
   publier.sh                     copie des fichiers sur les nœuds (simulation par défaut)
+et dans ansible/inventaire/ (versionné) l'inventaire Ansible : groupes = clusters, services par classe.
 """
 import argparse
 import ipaddress
@@ -340,6 +341,53 @@ def fiche(m, noeud, chemins):
     return "\n".join(l) + "\n"
 
 
+def sauvegarde(noeud, s):
+    """Volumes écrits par un service de classe B, en chemins absolus : sauvegardés avant sa recréation."""
+    chemins = []
+    for v in s["compose"].get("volumes") or []:
+        source, _, reste = v.partition(":")
+        if reste.endswith(":ro") or source.startswith("/var/run"):
+            continue
+        chemins.append(source if source.startswith("/") else
+                       f"/home/{noeud}/{(Path(s['chemin']) / source).as_posix()}")
+    return chemins
+
+
+def inventaire(m):
+    """Inventaire Ansible (ansible/inventaire/) : groupes = clusters ; par nœud, les services de classe A et B
+    (pull et up -d) et l'amorçage ; par groupe VRRP, les services HA et l'agent (procédure HA, modop §5)."""
+    noeuds = [n for n, e in m["equipements"].items() if est_ubuntu(e)]
+    services = m.get("services") or {}
+    fichiers = {}
+    doc = {"all": {"children": {c: {"hosts": {n: None for n in membres(m, c) if n in noeuds}}
+                                for c in sorted(m.get("clusters") or {}) if any(n in noeuds for n in membres(m, c))}}}
+    reg = services.get("registre")
+    if reg and (reg.get("ports") or {}).get("http"):
+        p = reg["ports"]["http"]
+        doc["all"]["vars"] = {"registre": f"{ipaddress.ip_interface(p['ip']).ip}:{ports_explicites(p['ports'])[0]}"}
+    fichiers["hosts.yml"] = ecrire_yaml(doc, entete=ENTETE)
+    for n in noeuds:
+        a_deployer = [(snom, s) for snom, s in sorted(services.items()) if n in membres(m, s["cluster"])]
+        hv = {"ansible_host": str(ip_principale(m, n).ip), "ansible_user": n,
+              "services": [{"nom": snom, "chemin": s["chemin"], "classe": s["classe"],
+                            "env": any("${" in e for e in s["compose"].get("environment") or []),
+                            "sauvegarde": sauvegarde(n, s) if s["classe"] == "B" else []}
+                           for snom, s in a_deployer if s["classe"] in ("A", "B")],
+              "amorcage": [{"dest": f"{s['chemin']}/{d}", "source": src}
+                           for _, s in a_deployer for d, src in sorted((s.get("amorcage") or {}).items())]}
+        fichiers[f"host_vars/{n}.yml"] = ecrire_yaml(hv, entete=ENTETE)
+    for gnom, g in (m.get("vrrp") or {}).items():
+        cluster = cluster_du_vrrp(m, g)
+        classe_c = [(snom, s) for snom, s in sorted(services.items()) if s["cluster"] == cluster and s["classe"] == "C"]
+        agents = [snom for snom, s in classe_c if not s.get("ha")]
+        gv = {"vrrp": gnom, "vip": str(ipaddress.ip_interface(g["vip"]).ip), "interface_vip": g["interface"],
+              "maitre_nominal": max(g["membres"], key=g["membres"].get),
+              "services_ha": [{"nom": snom, "chemin": s["chemin"]} for snom, s in classe_c if s.get("ha")],
+              "agent_ha": {"nom": agents[0], "chemin": services[agents[0]]["chemin"]} if agents else None}
+        fichiers[f"group_vars/{cluster}.yml"] = ecrire_yaml(gv, entete=ENTETE)
+    return fichiers
+
+
 MARQUE = ".genere-par-netbox"
 
 
@@ -358,6 +406,7 @@ def vider_sortie(sortie):
 
 
 MACHINES = RACINE_REPO / "configurations" / "machines"
+INVENTAIRE = RACINE_REPO / "ansible" / "inventaire"
 
 
 def lire_pour_deploiement(source):
@@ -378,7 +427,7 @@ def ecrire(fichiers, dossier):
             cible.write_text(contenu, encoding="utf-8", newline="\n")
 
 
-def generer(m, sortie=None, machines=None):
+def generer(m, sortie=None, machines=None, inventaire_dir=None):
     """Retourne {chemin relatif: contenu}.
 
     Si fournis : les fichiers de chaque nœud vont dans machines/<noeud>/ (versionné dans le repo), le reste
@@ -412,11 +461,16 @@ def generer(m, sortie=None, machines=None):
     except ValueError:  # lecteurs différents sous Windows : chemin absolu
         relatif = Path(machines or MACHINES).resolve().as_posix()
     fichiers["publier.sh"] = publier(m, noeuds, amorcages, relatif)
+    for chemin, contenu in inventaire(m).items():
+        fichiers[f"inventaire/{chemin}"] = contenu
     if sortie:
-        ecrire({k: v for k, v in fichiers.items() if k.split("/")[0] not in noeuds}, Path(sortie))
+        ecrire({k: v for k, v in fichiers.items() if k.split("/")[0] not in noeuds + ["inventaire"]}, Path(sortie))
     if machines:
         for n in noeuds:
             ecrire({k[len(n) + 1:]: v for k, v in fichiers.items() if k.startswith(f"{n}/")}, Path(machines) / n)
+    if inventaire_dir:
+        ecrire({k[len("inventaire/"):]: v for k, v in fichiers.items() if k.startswith("inventaire/")},
+               Path(inventaire_dir))
     return fichiers
 
 
@@ -427,15 +481,16 @@ def main():
     p.add_argument("-o", "--sortie", default=str(Path(__file__).resolve().parents[1] / "genere"),
                    help="matrice, topologie, publier.sh, amorçage (hors git)")
     p.add_argument("--machines", default=str(MACHINES), help="dossiers des nœuds (versionnés)")
+    p.add_argument("--inventaire", default=str(INVENTAIRE), help="inventaire Ansible (versionné)")
     args = p.parse_args()
     m = charger(args.source)
     erreurs, _ = valider(m)
     if erreurs:
         sys.exit("Modèle invalide, lancer outils/modele.py pour le détail.")
-    fichiers = generer(m, args.sortie, args.machines)
+    fichiers = generer(m, args.sortie, args.machines, args.inventaire)
     for chemin in sorted(fichiers):
         print(f"  {chemin}")
-    print(f"{len(fichiers)} fichiers écrits ({args.machines}/<noeud>/ et {args.sortie})")
+    print(f"{len(fichiers)} fichiers écrits ({args.machines}/<noeud>/, {args.inventaire} et {args.sortie})")
 
 
 if __name__ == "__main__":

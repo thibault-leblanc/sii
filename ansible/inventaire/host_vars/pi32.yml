@@ -1,0 +1,5 @@
+# Généré par netbox/outils/generer.py depuis NetBox. Ne pas modifier à la main.
+ansible_host: 192.168.10.11
+ansible_user: pi32
+services: []
+amorcage: []

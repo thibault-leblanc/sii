@@ -48,15 +48,15 @@ def netbox(verifier):
 
 
 def machines_a_jour(m):
-    """Les dossiers configurations/machines/<noeud>/ (versionnés) correspondent-ils à la génération ?"""
-    from generer import MACHINES, MARQUE, generer
+    """Les dossiers configurations/machines/<noeud>/ et ansible/inventaire/ (versionnés) correspondent-ils à la
+    génération ?"""
+    from generer import INVENTAIRE, MACHINES, MARQUE, generer
     from modele import est_ubuntu
     fichiers = generer(m)
     noeuds = [n for n, e in m["equipements"].items() if est_ubuntu(e)]
     ecarts = []
-    for n in noeuds:
+    for n, dossier in [(n, MACHINES / n) for n in noeuds] + [("inventaire", INVENTAIRE)]:
         attendus = {k[len(n) + 1:]: v for k, v in fichiers.items() if k.startswith(f"{n}/")}
-        dossier = MACHINES / n
         presents = {p.relative_to(dossier).as_posix() for p in dossier.rglob("*") if p.is_file() and p.name != MARQUE} \
             if dossier.exists() else set()
         for chemin in sorted(set(attendus) | presents):
@@ -74,7 +74,7 @@ def machines_a_jour(m):
             ecarts.append(f"{d.name}/ : nœud absent du modèle (dossier périmé)")
     for e in ecarts:
         print(f"  ✗ {e}")
-    print(f"  configurations/machines/ : {'à jour' if not ecarts else f'{len(ecarts)} écart(s)'}")
+    print(f"  configurations/machines/, ansible/inventaire/ : {'à jour' if not ecarts else f'{len(ecarts)} écart(s)'}")
     return not ecarts
 
 
@@ -99,13 +99,13 @@ def main():
     r = subprocess.run([sys.executable, str(NETBOX / "outils" / "vers_iaac.py")] + (["--verifier"] if args.verifier else []))
     ok &= r.returncode == 0
 
-    etape("4. Génération (configurations/machines/<noeud>/, netbox/genere/)")
+    etape("4. Génération (configurations/machines/<noeud>/, ansible/inventaire/, netbox/genere/)")
     if args.verifier:
         ok &= machines_a_jour(charger(SOURCE_DEFAUT))
     else:
         subprocess.run([sys.executable, str(NETBOX / "outils" / "generer.py"), "-o", str(NETBOX / "genere")],
                        stdout=subprocess.DEVNULL, check=True)
-        print("  configurations/machines/<noeud>/ et netbox/genere/ régénérés")
+        print("  configurations/machines/<noeud>/, ansible/inventaire/ et netbox/genere/ régénérés")
 
     etape("5. Tests")
     for dossier, cwd in (("tests", NETBOX), ("tests", RACINE_REPO)):
@@ -118,7 +118,7 @@ def main():
 
     if not args.verifier:
         etape("Changements à relire avant commit")
-        subprocess.run(["git", "status", "--short", "--", "netbox/donnees", "iaac", "configurations/machines"],
+        subprocess.run(["git", "status", "--short", "--", "netbox/donnees", "iaac", "configurations/machines", "ansible/inventaire"],
                        cwd=RACINE_REPO)
     print(f"\n{'À JOUR' if ok else 'PAS À JOUR'}")
     sys.exit(0 if ok else 1)
