@@ -9,7 +9,7 @@ au §7. État de départ : commit `e96e20f`. Les adresses et le détail des nœu
 |---|---|
 | P1 | Une seule source de vérité pour l'infrastructure : NetBox |
 | P2 | Tout ce qui est déployé est généré ou versionné, jamais édité sur un nœud |
-| P3 | Une brique = un conteneur ou une pile Compose, une image versionnée, remplaçable |
+| P3 | Une brique = un conteneur ou une pile Compose, une image versionnée, remplaçable ; **sa propre IP dans sa zone** : le nœud n'est que le support (D11) |
 | P4 | Les données métier circulent par l'UNS (cible) ; les fichiers métier par le service de fichiers |
 | P5 | Les flux sont déclarés avant d'être ouverts |
 | P6 | Le procédé ne dépend ni d'internet, ni de la chaîne de déploiement, ni des niveaux supérieurs |
@@ -38,17 +38,19 @@ vers le SCADA).
 La segmentation s'inspire de la norme. Aucune analyse de risque ni niveau de sécurité cible (SL-T) n'est établi :
 ne pas la présenter comme conforme.
 
-Cible : page « Cible » de `archi_plateforme.drawio` (D9). VLAN n = 192.168.n.0/24, passerelle .1 (pare-feu).
+Cible : page « Cible » de `archi_plateforme.drawio` (D9, D11). VLAN n = 192.168.n.0/24, passerelle .1 (pare-feu).
+Plan d'adressage de chaque VLAN : `.1` passerelle ; services fixes de `.10` à `.199`, par dizaine de famille ;
+plage macvlan des conteneurs dans le haut de la plage (VLAN70 : `.224/27`), sans recouvrement avec les adresses fixes.
 
 | Zone | Réseau | Contenu en cible | Existe |
 |---|---|---|---|
-| Plateforme | VLAN10 | Adresses d'administration des nœuds, du commutateur et du pare-feu ; ni conteneur, ni service du SII | Oui (porte encore HA et registre, E13) |
+| Plateforme | VLAN10 | Adresses d'administration des nœuds (seules adresses des nœuds), du commutateur et du pare-feu ; VRRP entre nœuds (VIP `.10.251`, D11) ; ni conteneur, ni service du SII | Oui |
 | Terrain (niveaux 0 et 1) | VLAN20 | Simulateur, patte E/S de l'automate ; aucun flux routé | Oui |
 | Automatisme (niveau 1) | VLAN30 | Patte OPC-UA de l'automate | Oui (porte encore SCADA et FTP, E13) |
 | Supervision (niveau 2) | VLAN40 | SCADA, passerelle MQTT | Créée, pi51 raccordé, sans service (lot R) |
 | Opérations et données (niveau 3) | VLAN50 | Broker UNS, historien, tableaux de bord, fichiers métier | Créée, pi51 raccordé, sans service (lot R) |
 | Postes IHM | VLAN60 | Terminaux clients des niveaux 2 et 3 | Créée, sans hôte (lot R) |
-| Infrastructure SII (transverse) | VLAN70 | NetBox, dépôt et forge, registre, HA (VIP), Ansible, DNS, temps, supervision, GIA | Créée, pi31, pi32, pi51 raccordés (.70.10 à .12), sans service (lot R) |
+| Infrastructure SII (transverse) | VLAN70 | Services du socle, chacun dans son conteneur : registre (`.20`), NetBox (`.30`), dépôt et forge (`.40`), Ansible (`.50`), DNS (`.53`), temps (`.123`), supervision, GIA ; aucun nœud adressé | Créée ; registre en cours (lot B, étape préalable) |
 | Externe / sas | Réseau de la box | Poste d'administration | Oui |
 
 | Conduit autorisé en cible (source → destination) | Protocole | État |
@@ -145,6 +147,7 @@ Une brique est **terminée** quand les six preuves existent et que son retour ar
 | D8 | Hébergement de NetBox et de la forge | À décider | Serveur dédié ou pi51 selon la RAM |
 | D9 | Sept zones, VLAN10 à VLAN70 (§3, schéma Cible) | **Appliquée** pour le réseau (lot R, 2026-12-01) ; services à déplacer (E13) | Un niveau par zone ; le VLAN10 ne porte plus que l'existence physique |
 | D10 | Pare-feu : VLAN10 en accès, VLAN 20 à 70 sur un trunk | **Appliquée** (2026-12-01, lot R phases 1 à 3) | 4 ports seulement ; le VLAN10 reste joignable si le trunk est en erreur |
+| D11 | Tout service est un conteneur avec sa propre IP dans sa zone ; le nœud n'est que le support, adressé en VLAN10 seulement. Exception : agents système en réseau hôte (agent HA). VIP VRRP maintenue en VLAN10 | **Retenue** (2026-12-02) | Identité et mobilité des services ; routage symétrique naturel (passerelle du VLAN du conteneur) ; flux et règles par service |
 
 ## 7. Écarts connus
 
@@ -163,4 +166,4 @@ Une brique est **terminée** quand les six preuves existent et que son retour ar
 | E11 | Le dépôt FTP du VLAN20 (`~/donnees/vlan20/donnees` sur pi51, répliqué sur pi31 et pi32) contient encore d'anciens artefacts de déploiement (`.tar`, compose, `config_cluster.json`) | Nettoyage avec accord (suppression) |
 | E12 | L'interface `iaac/` charge `vis-network` sans version (`unpkg.com/vis-network/...`) | À figer |
 | E14 | La VIP est retirée par `systemd-networkd` si netplan est appliqué sur le maître (constaté le 2026-12-01) | **Traité** (lot V) : interface VRRP `critical` ; active sur pi32, sur pi31 au prochain démarrage |
-| E13 | Services hors de leur zone cible : HA (VIP) en VLAN10 (cible 70 ; registre déplacé le 2026-12-02), SCADA en VLAN30 (cible 40), FTP en 20 et 30 (cible 50) | Lot R, puis déplacement service par service |
+| E13 | Services hors de leur zone cible : registre publié sur l'IP du nœud (cible : conteneur `.70.20`), SCADA en VLAN30 (cible 40), FTP en 20 et 30 (cible 50) | Lot B (étape préalable), puis déplacement service par service |
