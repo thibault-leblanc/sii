@@ -41,7 +41,7 @@ images absentes sont tout de même tirées (sans effet sur les conteneurs) : l'e
 
 Procédure HA (`hosts: fonctionnel`, deux membres) : un seul maître sinon arrêt ; passif d'abord (`create`, agent
 `up -d`, reste passif) ; tout échec arrête le jeu avant de toucher au maître ; bascule (`docker stop` de l'agent du
-maître) ; ancien maître mis à jour ; retour au maître nominal (priorité VRRP la plus haute, pi31) sauf
+maître, puis arrêt explicite de ses services HA) ; ancien maître mis à jour ; retour au maître nominal (priorité VRRP la plus haute, pi31) sauf
 `-e retour_nominal=false`. Le procédé repart à l'arrêt : « Marche » avec l'accord de l'administrateur
 (`tests/plateforme/verifier_chaine_scada.py --marche`), puis `collecte.sh` et `derive.py`.
 

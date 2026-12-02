@@ -5,6 +5,13 @@
   changed_when: true
   when: inventory_hostname == depart
 
+# Agent 1.1.0 et antérieurs : l'arrêt de l'agent pouvait laisser les services en marche (incident du 2026-12-02).
+# Sans effet si l'agent les a déjà arrêtés.
+- name: "{{ depart }} : services HA arrêtés"
+  ansible.builtin.command: docker stop {{ conteneurs_ha }}
+  changed_when: false
+  when: inventory_hostname == depart
+
 - name: "{{ arrivee }} : VIP et services HA démarrés"
   ansible.builtin.shell: >-
     ip -4 -o addr show dev {{ interface_vip }} | grep -qw {{ vip }}

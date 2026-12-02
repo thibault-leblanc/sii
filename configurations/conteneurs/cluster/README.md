@@ -9,7 +9,8 @@ par le socket Docker (`network_mode: host`, `privileged`).
 | Fichier | Rôle |
 |---|---|
 | `Dockerfile` | Alpine figée, keepalived, client Docker, Python (lecture de la config), `arping`. |
-| `scripts/entrypoint.sh` | Lit `config_cluster.json`, écrit la configuration keepalived, lance le garde-fou, puis keepalived. |
+| `scripts/entrypoint.sh` | Lit `config_cluster.json`, écrit la configuration keepalived, lance le garde-fou, puis keepalived ; à l'arrêt, rejoue l'arrêt des services et l'attend. |
+| `test_arret.sh` | Test sur le poste (arm64 émulé, faux `docker`) : à l'arrêt de l'agent, l'arrêt des services va à son terme. |
 | `scripts/check_health.sh` | Sonde : le maître est sain si **chaque** service piloté tourne. |
 | `scripts/action.sh` | Transitions MASTER / BACKUP / FAULT / STOP : démarrer ou arrêter les services. |
 | `scripts/garde_fou.sh` | Sans la VIP, aucun service piloté ne doit tourner : arrêt sous 20 s. |
@@ -48,6 +49,7 @@ repart à froid : relancer « Marche » dans le SCADA.
 | FAULT au lieu d'une baisse de priorité | Avec `nopreempt`, une priorité baissée (80) n'autorise pas le passif (90) à prendre la main : une panne de service ne basculait pas (2026-11-23). |
 | Contrôle ARP avant démarrage | Le nouveau maître démarrait avant que l'ancien ait fini d'arrêter : doublon de quelques secondes (2026-11-23, audit H6). |
 | `notify_stop` + `stop_grace_period: 30s` | L'arrêt de l'agent laissait tourner les services pendant que le passif démarrait les siens. |
+| Arrêt des services rejoué et attendu (1.1.1) | keepalived n'attend pas `notify_stop` : le conteneur s'arrêtait avant que `docker stop` des services n'atteigne Docker, services laissés en marche sans VIP (2026-12-02 ; `test_arret.sh`). |
 | `nopreempt` | Évite les allers-retours (deux redémarrages à froid) et les bascules en boucle (audit H2). |
 | Interface VRRP `critical` dans netplan (généré) | `systemd-networkd` retirait la VIP à chaque application de netplan (constat du 2026-12-01, écart E14, lot V). |
 | Sonde `interval 10 / timeout 8 / fall 3` | Un Pi 3B chargé dépassait les délais : bascules intempestives. |

@@ -146,7 +146,7 @@ class TestGeneration(unittest.TestCase):
         self.assertEqual((s["network_mode"], s["privileged"], s["stop_grace_period"]), ("host", True, "30s"))
         self.assertIn("../:/config:ro", s["volumes"])
         self.assertNotIn("../.agent-ha:/etat", s["volumes"])  # chargeur d'images retiré (agent 1.1.0, lot C)
-        self.assertEqual(s["image"], "192.168.70.20:5000/sii/agent-ha:1.1.0")
+        self.assertEqual(s["image"], "192.168.70.20:5000/sii/agent-ha:1.1.1")
         self.assertNotIn("networks", s)
 
     def test_noms_de_projet_compose_uniques(self):

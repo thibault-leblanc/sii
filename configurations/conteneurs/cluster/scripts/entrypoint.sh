@@ -60,4 +60,13 @@ echo "Agent HA : $(uname -n) priorité $PRIORITE, VIP $VIP, VRID $VRID sur $IFAC
 # Le premier BACKUP vient du démarrage de keepalived, pas d'une perte de maîtrise (voir action.sh).
 touch /tmp/demarrage
 /usr/local/bin/garde_fou.sh &
-exec keepalived -n -l -D -f /etc/keepalived/keepalived.conf
+# keepalived en fils, pas en exec : à son arrêt, keepalived lance notify_stop sans l'attendre, et le conteneur
+# s'arrêtait avec lui avant que « docker stop » des services n'atteigne Docker (services laissés en marche sans
+# VIP, constaté le 2026-12-02). On rejoue donc l'arrêt des services et on l'attend avant de rendre la main
+# (stop_grace_period : 30 s). Vaut aussi si keepalived s'arrête seul : sans agent, pas de service.
+keepalived -n -l -D -f /etc/keepalived/keepalived.conf &
+KEEPALIVED=$!
+trap 'kill -TERM "$KEEPALIVED" 2>/dev/null' TERM INT
+wait "$KEEPALIVED" || true   # rend la main dès le signal reçu (code non nul : set -e ne doit pas sortir ici)
+wait "$KEEPALIVED" 2>/dev/null || true
+/usr/local/bin/action.sh STOP

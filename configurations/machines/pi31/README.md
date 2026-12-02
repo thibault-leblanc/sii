@@ -27,7 +27,7 @@
 | Service | Dossier | IP | Démarrage | Image |
 |---|---|---|---|---|
 | `api-rincage` (fonctionnel) | `~/api/rincage` | 192.168.20.20, 192.168.30.20 | agent HA, sur le maître seulement | `192.168.70.20:5000/sii/api-rincage:1.0.0` |
-| `ha-cluster` (fonctionnel) | `~/ha-cluster` |  | Docker, réseau de l'hôte | `192.168.70.20:5000/sii/agent-ha:1.1.0` |
+| `ha-cluster` (fonctionnel) | `~/ha-cluster` |  | Docker, réseau de l'hôte | `192.168.70.20:5000/sii/agent-ha:1.1.1` |
 | `sim-rincage` (fonctionnel) | `~/simulation/rincage` | 192.168.20.10 | agent HA, sur le maître seulement | `192.168.70.20:5000/sii/sim-rincage:1.0.0` |
 
 ## Fichiers de ce dossier

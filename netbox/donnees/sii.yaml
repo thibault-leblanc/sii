@@ -432,7 +432,7 @@ services:
     chemin: ha-cluster
     classe: C
     compose:
-      image: 192.168.70.20:5000/sii/agent-ha:1.1.0
+      image: 192.168.70.20:5000/sii/agent-ha:1.1.1
       restart: unless-stopped
       service: ha-cluster
       volumes:

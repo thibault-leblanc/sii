@@ -49,7 +49,7 @@ fi
 SELECTION="$*"
 construire api-rincage   1.0.0    conteneurs/api/rincage
 construire sim-rincage   1.0.0    conteneurs/sim/rincage
-construire agent-ha      1.1.0    conteneurs/cluster
+construire agent-ha      1.1.1    conteneurs/cluster
 construire agent-sync    1.0.0    conteneurs/donnees/agent-sync
 construire serveur-ftp   1.0.0    conteneurs/donnees/serveur
 construire scada-fuxa    1.3.3-1  conteneurs/scada
