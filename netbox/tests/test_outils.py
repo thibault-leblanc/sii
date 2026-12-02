@@ -122,8 +122,12 @@ class TestGeneration(unittest.TestCase):
     def test_netplan_routage_par_source(self):
         # Interface à IP non principale : elle répond par sa propre passerelle (sinon réponse par le VLAN10, rejetée).
         v = lire_yaml(self.f["pi51/99-pi51-netplan.yaml"])["network"]["vlans"]
-        self.assertEqual(v["eth0.70"]["routes"], [{"to": "default", "via": "192.168.70.1", "table": 70}])
-        self.assertEqual(v["eth0.70"]["routing-policy"], [{"from": "192.168.70.12", "table": 70}])
+        self.assertEqual(v["eth0.70"]["routes"], [
+            {"to": "192.168.70.0/24", "scope": "link", "table": 70},  # voisins du VLAN : en direct, pas par le pare-feu
+            {"to": "default", "via": "192.168.70.1", "table": 70}])
+        self.assertEqual(v["eth0.70"]["routing-policy"], [
+            {"from": "192.168.70.12", "to": "172.16.0.0/12", "table": 254, "priority": 100},  # ponts Docker : table principale
+            {"from": "192.168.70.12", "table": 70, "priority": 200}])
         self.assertNotIn("routing-policy", v["eth0.10"])
         self.assertNotIn("routes", v["eth0.40"])  # sans IP : rien
 
