@@ -2,7 +2,7 @@
 name: sim-rincage
 services:
   simulateur_acide:
-    image: simu-rincage-image:latest
+    image: 192.168.70.20:5000/sii/sim-rincage:1.0.0
     container_name: sim-rincage
     restart: 'no'
     volumes:

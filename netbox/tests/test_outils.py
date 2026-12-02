@@ -128,7 +128,7 @@ class TestGeneration(unittest.TestCase):
     def test_compose_automate(self):
         doc = lire_yaml(self.f["pi31/api/rincage/docker-compose.yml"])
         self.assertEqual(doc["services"]["api_rincage"], {
-            "image": "api-rincage-image:latest", "container_name": "api-rincage", "restart": "no",
+            "image": "192.168.70.20:5000/sii/api-rincage:1.0.0", "container_name": "api-rincage", "restart": "no",
             "volumes": ["./config_api.json:/app/config_api.json"],
             "networks": {"vlan20": {"ipv4_address": "192.168.20.20"},
                          "vlan30": {"ipv4_address": "192.168.30.20", "gw_priority": 1}}})  # route par défaut : VLAN30

@@ -2,7 +2,7 @@
 name: sync-vlan-30
 services:
   sync-vlan-30:
-    image: agent-sync:latest
+    image: 192.168.70.20:5000/sii/agent-sync:1.0.0
     container_name: sync-vlan-30
     restart: unless-stopped
     environment:

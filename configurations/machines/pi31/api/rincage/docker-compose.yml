@@ -2,7 +2,7 @@
 name: api-rincage
 services:
   api_rincage:
-    image: api-rincage-image:latest
+    image: 192.168.70.20:5000/sii/api-rincage:1.0.0
     container_name: api-rincage
     restart: 'no'
     volumes:
