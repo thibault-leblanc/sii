@@ -9,11 +9,11 @@ par le socket Docker (`network_mode: host`, `privileged`).
 | Fichier | Rôle |
 |---|---|
 | `Dockerfile` | Alpine figée, keepalived, client Docker, Python (lecture de la config), `arping`. |
-| `scripts/entrypoint.sh` | Lit `config_cluster.json`, écrit la configuration keepalived, lance le chargeur d'images et le garde-fou, puis keepalived. |
+| `scripts/entrypoint.sh` | Lit `config_cluster.json`, écrit la configuration keepalived, lance le garde-fou, puis keepalived ; à l'arrêt, rejoue l'arrêt des services et l'attend. |
+| `test_arret.sh` | Test sur le poste (arm64 émulé, faux `docker`) : à l'arrêt de l'agent, l'arrêt des services va à son terme. |
 | `scripts/check_health.sh` | Sonde : le maître est sain si **chaque** service piloté tourne. |
 | `scripts/action.sh` | Transitions MASTER / BACKUP / FAULT / STOP : démarrer ou arrêter les services. |
 | `scripts/garde_fou.sh` | Sans la VIP, aucun service piloté ne doit tourner : arrêt sous 20 s. |
-| `scripts/auto_loader.sh` | Charge les images déposées dans `~/images` du nœud. |
 
 Configuration : `~/config_cluster.json` du nœud, **générée depuis NetBox** (groupe VRRP `coeur-sii`, services `ha`,
 priorités, IP des services). Le compose de l'agent est généré lui aussi (`~/ha-cluster/docker-compose.yml`).
@@ -49,20 +49,41 @@ repart à froid : relancer « Marche » dans le SCADA.
 | FAULT au lieu d'une baisse de priorité | Avec `nopreempt`, une priorité baissée (80) n'autorise pas le passif (90) à prendre la main : une panne de service ne basculait pas (2026-11-23). |
 | Contrôle ARP avant démarrage | Le nouveau maître démarrait avant que l'ancien ait fini d'arrêter : doublon de quelques secondes (2026-11-23, audit H6). |
 | `notify_stop` + `stop_grace_period: 30s` | L'arrêt de l'agent laissait tourner les services pendant que le passif démarrait les siens. |
+| Arrêt des services rejoué et attendu (1.1.1) | keepalived n'attend pas `notify_stop` : le conteneur s'arrêtait avant que `docker stop` des services n'atteigne Docker, services laissés en marche sans VIP (2026-12-02 ; `test_arret.sh`). |
 | `nopreempt` | Évite les allers-retours (deux redémarrages à froid) et les bascules en boucle (audit H2). |
 | Interface VRRP `critical` dans netplan (généré) | `systemd-networkd` retirait la VIP à chaque application de netplan (constat du 2026-12-01, écart E14, lot V). |
 | Sonde `interval 10 / timeout 8 / fall 3` | Un Pi 3B chargé dépassait les délais : bascules intempestives. |
-| Chargeur limité à `~/images` | Un `.tar` déposé par FTP pouvait remplacer une image (audit, constat n°1). |
+| Plus de chargeur d'images (1.1.0, lot C) | Les images ne viennent que du registre local, versionnées dans NetBox ; le chargeur de `~/images` (limité à ce dossier après le constat n°1 de l'audit) est retiré. |
 
 Le détail des tests (scénarios rejoués en image puis sur les nœuds) est dans `documentation/journal_exploitation.md`.
 
 ## Construire et déployer
 
 ```sh
-sh configurations/construire_images.sh agent-ha
-# puis, sur le passif d'abord puis sur le maître (bascule contrôlée) :
-scp configurations/images/agent-ha.tar piXX@...:images/ && ssh piXX@... 'docker load -i ~/images/agent-ha.tar && cd ~/ha-cluster && docker compose up -d'
+sh configurations/construire_images.sh agent-ha   # version augmentée dans le script : jamais réécrite
 ```
+
+Puis la version dans NetBox (migration), `synchro.py`, commit, `git push plateforme main`, et sur pi51
+`ansible-playbook deployer.yml` : procédure HA (passif d'abord, bascule, ancien maître, retour sur pi31), voir
+`ansible/README.md`.
 
 Tester sans les Pi : construire l'image en local et lancer les scripts avec un faux `docker` (voir les scénarios
 du journal, 2026-11-22 et 2026-11-23).
+
+## Fiche de brique
+
+- Rôle : haute disponibilité du cluster fonctionnel (VRRP, VIP `192.168.10.251`, démarrage et arrêt des services HA).
+- Niveau ISA-95 / zone : transverse (socle) / VLAN10, réseau de l'hôte.
+- Classe de déploiement : C (procédure HA, mais l'agent tourne sur les deux nœuds : `up -d`).
+- Service NetBox / cluster : `ha-cluster` / `fonctionnel` ; groupe VRRP `coeur-sii` (priorités pi31 100, pi32 90).
+- Image et origine : `sii/agent-ha`, construite depuis ce dossier sur `alpine:3.24.4` (keepalived 2.3.4, GPL).
+- Flux entrants et sortants : VRRP (protocole 112) entre pi31 et pi32 sur le VLAN10 ; socket Docker local.
+- Données produites et consommées : `config_cluster.json` (généré depuis NetBox) ; journal du conteneur.
+- Données persistantes, sauvegarde, restauration : aucune.
+- Dépendances, et comportement si elles manquent : Docker du nœud ; agent arrêté, ses services sont arrêtés
+  (1.1.1) et l'autre nœud prend la main.
+- Santé : `docker logs ha-cluster` (état MASTER ou BACKUP), une seule VIP sur le cluster.
+- Test avant publication / contrôle après déploiement : `test_arret.sh` ; bascule dans les deux sens, une seule
+  VIP, `derive.py` 0 écart.
+- Retour arrière : version précédente dans NetBox (migration `--retour`), puis `ansible-playbook deployer.yml`.
+- Écarts à l'architecture de référence : bascule à froid (E8) ; pas de témoin tiers (lot H).

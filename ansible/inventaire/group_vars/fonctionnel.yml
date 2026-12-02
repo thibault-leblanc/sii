@@ -1,0 +1,13 @@
+# Généré par netbox/outils/generer.py depuis NetBox. Ne pas modifier à la main.
+vrrp: coeur-sii
+vip: 192.168.10.251
+interface_vip: eth0.10
+maitre_nominal: pi31
+services_ha:
+- nom: api-rincage
+  chemin: api/rincage
+- nom: sim-rincage
+  chemin: simulation/rincage
+agent_ha:
+  nom: ha-cluster
+  chemin: ha-cluster

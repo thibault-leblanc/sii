@@ -1,0 +1,193 @@
+# Déploiement depuis le dépôt (configurations/machines/<nœud>/, généré depuis NetBox), selon la classe de chaque
+# service (référence, §5.1) :
+#   A simple      : up -d ;
+#   B persistant  : sauvegarde des volumes dans ~/sauvegardes si le conteneur change, puis up -d ;
+#   C HA          : procédure HA du modop (§5) : passif d'abord, bascule, ancien maître, puis retour au maître
+#                   nominal (priorité VRRP la plus haute) sauf -e retour_nominal=false.
+#
+#   cd ~/sii/ansible && ~/ansible/bin/ansible-playbook deployer.yml [--check] [-e retour_nominal=false]
+#
+# Une version d'image absente du nœud est tirée du registre par up -d ou create (une version n'est jamais réécrite).
+# Une bascule redémarre le procédé à froid : « Marche » ensuite, avec l'accord de l'administrateur.
+
+- name: Fichiers des nœuds
+  hosts: all
+  gather_facts: false
+  vars:
+    racine: "{{ playbook_dir }}/.."
+    dossier: "{{ racine }}/configurations/machines/{{ inventory_hostname }}"
+    home: "/home/{{ ansible_user }}"
+  tasks:
+    - name: Liste des fichiers générés du nœud
+      ansible.builtin.find:
+        paths: "{{ dossier }}"
+        recurse: true
+        hidden: true
+        excludes: [README.md, .genere-par-netbox]
+      delegate_to: localhost
+      register: generes
+
+    - name: Dossiers
+      ansible.builtin.file:
+        path: "{{ home }}/{{ item }}"
+        state: directory
+      loop: "{{ (generes.files | map(attribute='path') | map('relpath', dossier) | map('dirname')
+                 + amorcage | map(attribute='dest') | map('dirname')) | reject('equalto', '') | unique }}"
+
+    - name: Fichiers (l'ancienne version est gardée à côté, horodatée)
+      ansible.builtin.copy:
+        src: "{{ item.path }}"
+        dest: "{{ home }}/{{ item.path | relpath(dossier) }}"
+        backup: true
+      loop: "{{ generes.files }}"
+      loop_control:
+        label: "{{ item.path | relpath(dossier) }}"
+
+    - name: Amorçage (déposé seulement si absent, jamais écrasé)
+      ansible.builtin.copy:
+        src: "{{ racine }}/{{ item.source }}"
+        dest: "{{ home }}/{{ item.dest }}"
+        force: false
+      loop: "{{ amorcage }}"
+      loop_control:
+        label: "{{ item.dest }}"
+
+    - name: "Secrets (.env) présents : jamais créés ni écrasés"
+      ansible.builtin.stat:
+        path: "{{ home }}/{{ item.chemin }}/.env"
+      loop: "{{ services | selectattr('env') }}"
+      loop_control:
+        label: "{{ item.chemin }}/.env"
+      register: secrets
+
+    - name: Arrêt si un .env manque
+      ansible.builtin.assert:
+        that: secrets.results | rejectattr('stat.exists') | list | length == 0
+        fail_msg: "absent : {{ secrets.results | rejectattr('stat.exists') | map(attribute='item.chemin') | join(', ') }}/.env"
+        quiet: true
+
+- name: Services simples (A) et persistants (B)
+  hosts: all
+  gather_facts: false
+  vars_files:
+    - "{{ lookup('env', 'HOME') }}/.ansible/become.yml"
+  vars:
+    ansible_become_password: "{{ mdp_sudo[inventory_hostname] }}"
+    home: "/home/{{ ansible_user }}"
+    horodatage: "{{ lookup('pipe', 'date -u +%Y%m%dT%H%M%SZ') }}"
+  tasks:
+    - name: Services
+      ansible.builtin.include_tasks: taches/service.yml
+      loop: "{{ services }}"
+      loop_control:
+        loop_var: service
+        label: "{{ service.nom }}"
+
+- name: Services en haute disponibilité (C), procédure HA
+  hosts: fonctionnel  # cluster porté par le groupe VRRP (inventaire, group_vars/fonctionnel.yml)
+  gather_facts: false
+  any_errors_fatal: true  # un échec sur le passif arrête tout : le maître n'est pas touché
+  vars:
+    home: "/home/{{ ansible_user }}"
+    conteneurs_ha: "{{ services_ha | map(attribute='nom') | join(' ') }}"
+    retour_nominal: true
+  tasks:
+    - name: Deux membres
+      ansible.builtin.assert:
+        that: ansible_play_hosts_all | length == 2
+        quiet: true
+      run_once: true
+
+    - name: État (porte la VIP ?)
+      ansible.builtin.shell: ip -4 -o addr show dev {{ interface_vip }} | grep -qw {{ vip }} && echo maitre || echo passif
+      register: role_vrrp
+      changed_when: false
+      check_mode: false
+
+    - name: Agent HA en marche
+      ansible.builtin.command: docker ps -q -f name=^{{ agent_ha.nom }}$ -f status=running
+      register: agent
+      changed_when: false
+      check_mode: false
+      failed_when: agent.stdout == ""
+
+    # L'essai à blanc de Compose ignore insecure-registries (daemon.json) : il échoue sur toute image absente.
+    # On tire donc d'abord les images absentes (sans toucher aux conteneurs) ; un tag inexistant arrête ici.
+    - name: Images absentes tirées du registre
+      ansible.builtin.shell: |
+        set -e
+        {% for d in services_ha | map(attribute='chemin') + [agent_ha.chemin] %}
+        (cd {{ home }}/{{ d }} && docker compose pull --policy missing --quiet)
+        {% endfor %}
+      changed_when: false
+      check_mode: false
+
+    - name: Changement prévu (services HA, agent)
+      ansible.builtin.shell: |
+        set -e
+        {% for s in services_ha %}
+        (cd {{ home }}/{{ s.chemin }} && docker compose create --dry-run 2>&1)
+        {% endfor %}
+        cd {{ home }}/{{ agent_ha.chemin }} && docker compose up -d --dry-run 2>&1
+      register: essai_ha
+      changed_when: false
+      check_mode: false
+
+    - name: Synthèse
+      ansible.builtin.set_fact:
+        est_maitre: "{{ role_vrrp.stdout == 'maitre' }}"
+        change_ha: "{{ essai_ha.stdout is search('creat|pull', ignorecase=true) }}"
+
+    - name: Un seul maître
+      ansible.builtin.set_fact:
+        ancien_maitre: "{{ maitres[0] }}"
+        passif: "{{ ansible_play_hosts_all | reject('equalto', maitres[0]) | first }}"
+        a_faire: "{{ ansible_play_hosts_all | map('extract', hostvars, 'change_ha') | select | list | length > 0 }}"
+      vars:
+        maitres: "{{ ansible_play_hosts_all | map('extract', hostvars) | selectattr('est_maitre') | map(attribute='inventory_hostname') | list }}"
+      failed_when: maitres | length != 1
+      run_once: true
+
+    - name: Rien à déployer en HA
+      ansible.builtin.debug:
+        msg: "Maître {{ ancien_maitre }} ; {{ 'changement prévu, procédure HA' if a_faire else 'aucun changement' }}"
+      run_once: true
+
+    - name: Fin (aucun changement, ou simulation)
+      ansible.builtin.meta: end_play
+      when: not a_faire or ansible_check_mode
+
+    - name: Passif d'abord
+      ansible.builtin.include_tasks: taches/passif.yml
+      vars:
+        cible: "{{ passif }}"
+
+    - name: Bascule vers le passif
+      ansible.builtin.include_tasks: taches/bascule.yml
+      vars:
+        depart: "{{ ancien_maitre }}"
+        arrivee: "{{ passif }}"
+
+    - name: Ancien maître
+      ansible.builtin.include_tasks: taches/passif.yml
+      vars:
+        cible: "{{ ancien_maitre }}"
+
+    - name: Retour au maître nominal
+      when: retour_nominal | bool and ancien_maitre == maitre_nominal
+      block:
+        - name: Bascule vers le maître nominal
+          ansible.builtin.include_tasks: taches/bascule.yml
+          vars:
+            depart: "{{ passif }}"
+            arrivee: "{{ ancien_maitre }}"
+
+        - name: Agent relancé, passif
+          ansible.builtin.include_tasks: taches/passif.yml
+          vars:
+            cible: "{{ passif }}"
+
+    - name: Procédé
+      ansible.builtin.debug:
+        msg: "Bascule faite : procédé à l'arrêt. « Marche » avec l'accord de l'administrateur, puis collecte et derive.py."
+      run_once: true

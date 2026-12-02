@@ -669,13 +669,12 @@
         }
       },
       "compose": {
-        "image": "192.168.70.20:5000/sii/agent-ha:1.0.0",
+        "image": "192.168.70.20:5000/sii/agent-ha:1.1.1",
         "restart": "unless-stopped",
         "service": "ha-cluster",
         "volumes": [
           "/var/run/docker.sock:/var/run/docker.sock",
-          "../:/config:ro",
-          "../.agent-ha:/etat"
+          "../:/config:ro"
         ],
         "privileged": true,
         "network_mode": "host",

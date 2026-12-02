@@ -1,7 +1,7 @@
 # pi51
 
 > Dossier **généré** par `netbox/outils/generer.py` depuis NetBox : ne pas le modifier à la main.
-> Modifier NetBox, puis `python netbox/outils/synchro.py` ; publier avec `sh netbox/genere/publier.sh`.
+> Modifier NetBox, puis `python netbox/outils/synchro.py` ; déployer avec Ansible depuis pi51 (`ansible/README.md`).
 
 | | |
 |---|---|
@@ -56,7 +56,7 @@ Données **amorcées** (déposées seulement si absentes, jamais écrasées) :
 
 - Clé SSH du poste d'administration dans `~/.ssh/authorized_keys` ; compte et nom d'hôte = `pi51`.
 - Docker installé (`configurations/machines/installation_docker.sh`), mises à jour automatiques désactivées (`configurations/machines/apt/`).
-- Images dans `~/images` (`configurations/images/`, chargées par `docker load` ou par l'agent HA).
+- Images tirées du registre local par `docker compose` (versions figées dans NetBox).
 - `~/.ssh/id_rsa` : clé privée de synchronisation, montée en lecture seule par `sync-vlan-20`, `sync-vlan-30`.
 - `~/donnees-vlan-20/.env` : `FTP_PASS=…` (secret, droits 600, jamais versionné).
 - `~/donnees-vlan-30/.env` : `FTP_PASS=…` (secret, droits 600, jamais versionné).

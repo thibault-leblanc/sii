@@ -2,7 +2,7 @@
 name: ha-cluster
 services:
   ha-cluster:
-    image: 192.168.70.20:5000/sii/agent-ha:1.0.0
+    image: 192.168.70.20:5000/sii/agent-ha:1.1.1
     container_name: ha-cluster
     restart: unless-stopped
     network_mode: host
@@ -10,5 +10,4 @@ services:
     volumes:
     - /var/run/docker.sock:/var/run/docker.sock
     - ../:/config:ro
-    - ../.agent-ha:/etat
     stop_grace_period: 30s

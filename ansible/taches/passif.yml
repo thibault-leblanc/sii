@@ -1,0 +1,32 @@
+# Mise à jour d'un nœud passif du cluster HA (deployer.yml, procédure HA du modop, §5) : variable « cible ».
+# Les services HA sont créés, jamais démarrés : c'est l'agent qui les démarre sur le maître.
+- name: "{{ cible }} : create des services HA"
+  ansible.builtin.shell: |
+    set -e
+    {% for s in services_ha %}
+    (cd {{ home }}/{{ s.chemin }} && docker compose create 2>&1)
+    {% endfor %}
+  register: creation
+  changed_when: creation.stdout is search('creat', ignorecase=true)
+  when: inventory_hostname == cible
+
+- name: "{{ cible }} : agent HA (up -d)"
+  ansible.builtin.command: docker compose up -d
+  args:
+    chdir: "{{ home }}/{{ agent_ha.chemin }}"
+  register: agent_maj
+  changed_when: (agent_maj.stdout ~ agent_maj.stderr) is search('creat|start', ignorecase=true)
+  when: inventory_hostname == cible
+
+- name: "{{ cible }} : démarrage de l'agent (état transitoire FAULT puis BACKUP)"
+  ansible.builtin.wait_for:
+    timeout: 30
+  when: inventory_hostname == cible and agent_maj is changed
+
+- name: "{{ cible }} : reste passif (pas de VIP, services HA arrêtés, agent en marche)"
+  ansible.builtin.shell: >-
+    ! ip -4 -o addr show dev {{ interface_vip }} | grep -qw {{ vip }}
+    && [ -z "$(docker ps -q -f status=running {% for s in services_ha %}-f name=^{{ s.nom }}$ {% endfor %})" ]
+    && [ -n "$(docker ps -q -f name=^{{ agent_ha.nom }}$ -f status=running)" ]
+  changed_when: false
+  when: inventory_hostname == cible

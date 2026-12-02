@@ -1,0 +1,45 @@
+# Généré par netbox/outils/generer.py depuis NetBox. Ne pas modifier à la main.
+ansible_host: 192.168.10.12
+ansible_user: pi51
+services:
+- nom: donnees-vlan-20
+  chemin: donnees-vlan-20
+  classe: B
+  env: true
+  sauvegarde:
+  - /home/pi51/donnees/vlan20
+- nom: donnees-vlan-30
+  chemin: donnees-vlan-30
+  classe: B
+  env: true
+  sauvegarde:
+  - /home/pi51/donnees/vlan30
+- nom: registre
+  chemin: registre
+  classe: B
+  env: false
+  sauvegarde:
+  - /home/pi51/registre/data
+- nom: scada
+  chemin: scada
+  classe: B
+  env: false
+  sauvegarde:
+  - /home/pi51/scada/appdata
+- nom: sync-vlan-20
+  chemin: agent-sync/sync-vlan-20
+  classe: A
+  env: false
+  sauvegarde: []
+- nom: sync-vlan-30
+  chemin: agent-sync/sync-vlan-30
+  classe: A
+  env: false
+  sauvegarde: []
+amorcage:
+- dest: scada/appdata/mysettings.json
+  source: configurations/conteneurs/scada/donnees/mysettings.json
+- dest: scada/appdata/project.fuxap.db
+  source: configurations/conteneurs/scada/donnees/project.fuxap.db
+- dest: scada/appdata/settings.js
+  source: configurations/conteneurs/scada/donnees/settings.js

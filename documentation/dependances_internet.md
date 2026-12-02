@@ -18,7 +18,8 @@ quand elle est remplacée. Relevé initial : lot 0, 2026-11-26 (configuration de
 | Images NetBox (`netbox-docker`) et pip des outils (`pynetbox`) | Sas | Installation | Sas | Lot E | En place |
 | CDN de l'interface `iaac/` (cdnjs `jsoneditor`, unpkg `vis-network`, Google Fonts) | Sas (navigateur) | Exécution | Sas | Copies locales | En place |
 | CDN de `netbox/genere/topologie.html` (unpkg `vis-network@9.1.9`) | Sas (navigateur) | Consultation | Sas | Copie locale | En place |
-| GitHub (`git push`, liens générés par `vers_iaac.py`) | Sas | Déploiement, documentation | Sas | Dépôt local (lot C), forge (lot E) | En place |
+| GitHub (`git push`, liens générés par `vers_iaac.py`) | Sas | Déploiement, documentation | Sas | Dépôt local sur pi51 (`git push plateforme`, lot C, 2026-12-02) pour le déploiement ; forge (lot E) | Déploiement remplacé |
+| pip : Ansible (`ansible/requirements.txt`, roues arm64) | pi51 | Installation | Sas (roues téléchargées sur le poste, archivées dans `archives_plateforme\ansible-roues\`) | Archive hors git (lot C) ; miroir au lot D si besoin | En place |
 
 Depuis le lot A (2026-11-26), les trois Pi connaissent le registre local, en `192.168.70.20:5000` depuis le 2026-12-02 (`daemon.json`) ; les
-images en service viennent encore d'archives `.tar` jusqu'au lot B.
+images en service en viennent depuis le lot B, et les archives `.tar` des nœuds sont retirées depuis le lot C (2026-12-02).

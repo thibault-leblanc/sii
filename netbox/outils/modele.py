@@ -283,6 +283,11 @@ def valider(m, racine_repo=RACINE_REPO):
             err.append(f"{ou} : le cluster '{s['cluster']}' n'a aucun membre")
         if not s.get("chemin"):
             err.append(f"{ou} : 'chemin' (dossier de déploiement) manquant")
+        # Classe de déploiement (référence, §5.1) : A simple, B persistant, C haute disponibilité.
+        if s.get("classe") not in ("A", "B", "C"):
+            err.append(f"{ou} : 'classe' de déploiement doit valoir A, B ou C")
+        elif s.get("ha") and s["classe"] != "C":
+            err.append(f"{ou} : service HA, classe C attendue")
         c = s.get("compose") or {}
         for cle in ("service", "image", "container_name"):
             if not c.get(cle):

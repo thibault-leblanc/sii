@@ -1,7 +1,7 @@
 # pi31
 
 > Dossier **généré** par `netbox/outils/generer.py` depuis NetBox : ne pas le modifier à la main.
-> Modifier NetBox, puis `python netbox/outils/synchro.py` ; publier avec `sh netbox/genere/publier.sh`.
+> Modifier NetBox, puis `python netbox/outils/synchro.py` ; déployer avec Ansible depuis pi51 (`ansible/README.md`).
 
 | | |
 |---|---|
@@ -27,7 +27,7 @@
 | Service | Dossier | IP | Démarrage | Image |
 |---|---|---|---|---|
 | `api-rincage` (fonctionnel) | `~/api/rincage` | 192.168.20.20, 192.168.30.20 | agent HA, sur le maître seulement | `192.168.70.20:5000/sii/api-rincage:1.0.0` |
-| `ha-cluster` (fonctionnel) | `~/ha-cluster` |  | Docker, réseau de l'hôte | `192.168.70.20:5000/sii/agent-ha:1.0.0` |
+| `ha-cluster` (fonctionnel) | `~/ha-cluster` |  | Docker, réseau de l'hôte | `192.168.70.20:5000/sii/agent-ha:1.1.1` |
 | `sim-rincage` (fonctionnel) | `~/simulation/rincage` | 192.168.20.10 | agent HA, sur le maître seulement | `192.168.70.20:5000/sii/sim-rincage:1.0.0` |
 
 ## Fichiers de ce dossier
@@ -47,7 +47,7 @@
 
 - Clé SSH du poste d'administration dans `~/.ssh/authorized_keys` ; compte et nom d'hôte = `pi31`.
 - Docker installé (`configurations/machines/installation_docker.sh`), mises à jour automatiques désactivées (`configurations/machines/apt/`).
-- Images dans `~/images` (`configurations/images/`, chargées par `docker load` ou par l'agent HA).
+- Images tirées du registre local par `docker compose` (versions figées dans NetBox).
 - Clé publique de `pi51` (`~/.ssh/id_rsa.pub`, utilisée par `sync-vlan-20`, `sync-vlan-30`) dans `~/.ssh/authorized_keys`.
 - `api-rincage` : conteneur créé d'avance (`cd ~/api/rincage && docker compose create`), jamais `up` : c'est l'agent HA qui le démarre.
 - `sim-rincage` : conteneur créé d'avance (`cd ~/simulation/rincage && docker compose create`), jamais `up` : c'est l'agent HA qui le démarre.

@@ -167,7 +167,7 @@ class Importeur:
             vm = self.assurer(nb.virtualization.virtual_machines, {"name": snom, "cluster_id": clusters[s["cluster"]]}, {
                 "name": snom, "cluster": clusters[s["cluster"]], "role": roles[ROLE_CONTENEUR], "status": "active",
                 "description": s.get("description", ""), "tags": [self.tag["ha"]] if s.get("ha") else [],
-                "local_context_data": {k: s[k] for k in ("source", "chemin", "passerelle", "fichiers", "amorcage", "compose")
+                "local_context_data": {k: s[k] for k in ("source", "chemin", "classe", "passerelle", "fichiers", "amorcage", "compose")
                                        if k in s}})
             self.vm[snom] = vm
             for reseau, adresse in (s.get("ip") or {}).items():
