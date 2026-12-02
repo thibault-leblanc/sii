@@ -159,6 +159,23 @@ prochain démarrage ou à une application de netplan). Méthode corrigée : `net
 
 ## Lot B : images versionnées
 
+**Étape préalable (préparée le 2026-12-01) : registre en VLAN70**, pour que les images portent l'adresse finale
+`192.168.70.12:5000/sii/<nom>:<version>`.
+
+1. Outils, avec tests : routage par source généré dans netplan pour toute interface à IP non principale (table par
+   VLAN : `from 192.168.70.12` → `via 192.168.70.1`) ; matrice de flux et validation lisant l'IP publiée par
+   `compose.ports` (sinon la destination affichée serait `.10.12`).
+2. Migration NetBox : écoute du registre sur `192.168.70.12:5000` ; `synchro.py`, relecture du diff.
+3. pi51 : netplan par `netplan try --config-file` ; contrôle : ping du poste vers `.70.12`.
+4. `daemon.json` des trois Pi (`reload`) et Docker Desktop (NetBox à relancer) : ajouter `192.168.70.12:5000`,
+   garder `.10.12` pendant la transition.
+5. Publication du compose du registre sur pi51, `docker compose up -d`.
+6. Recette : catalogue en `.70.12` depuis le poste, pi31, pi32 ; image poussée du poste, tirée par pi32 ; plus
+   d'écoute sur `.10.12:5000` ; `derive.py` 0 écart. Puis retrait de `.10.12` de `daemon.json`, schéma, fiche,
+   référence (E13), journal.
+Retour arrière : migration inverse et `docker compose up -d` ; netplan par `--config-file`. Pas de nouvelle règle
+pfSense (même VLAN pour les nœuds, règle WAN du poste). Routage par source sur pi31 (passif) aussi ; pi32 au choix.
+
 1. `configurations/construire_images.sh` : une version explicite par image, tag
    `192.168.10.12:5000/sii/<nom>:<version>`, `docker push` à la place de `docker save`. Une version publiée n'est
    jamais réécrite.
