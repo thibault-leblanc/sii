@@ -118,6 +118,9 @@ def convertir(m):
 
 # Valeurs NetBox remplacées d'un bloc (une clé retirée dans NetBox ne doit pas survivre dans l'IaC).
 ATOMIQUES = {"compose", "ports", "fichiers", "amorcage", "arborescence_hote", "membres", "metadonnes"}
+# Champs d'une interface produits par convertir() : absents du généré, ils ont été retirés de NetBox (pas un ajout
+# manuel). Les autres clés ajoutées à la main sur une interface restent conservées.
+CHAMPS_INTERFACE = {"type", "mode", "vlan_id", "vlans_autorises", "ip", "liaison_physique", "description", "parent"}
 
 
 def fusionner(genere, ancien):
@@ -128,7 +131,7 @@ def fusionner(genere, ancien):
     for k, v in genere.items():
         sortie[k] = fusionner(v, ancien[k]) if k in ancien and k not in ATOMIQUES else copy.deepcopy(v)
     for k, v in ancien.items():
-        if k not in genere and not _objet_de_netbox(genere):
+        if k not in genere and not _objet_de_netbox(genere) and not (_interface(genere) and k in CHAMPS_INTERFACE):
             sortie[k] = copy.deepcopy(v)
     return sortie
 
@@ -142,12 +145,21 @@ class _Collection(dict):
     _collection = True
 
 
+class _Interface(dict):
+    _interface = True
+
+
+def _interface(d):
+    return getattr(d, "_interface", False)
+
+
 def marquer_collections(iaac):
     for section in ("reseaux_globaux", "ressources_physiques", "ressources_logiques", "clusters", "vrrp"):
         iaac[section] = _Collection(iaac[section])
         for obj in iaac[section].values():
             if isinstance(obj.get("interfaces"), dict):
-                obj["interfaces"] = _Collection(obj["interfaces"])
+                obj["interfaces"] = _Collection({n: _Interface(i) if isinstance(i, dict) else i
+                                                 for n, i in obj["interfaces"].items()})
     return iaac
 
 

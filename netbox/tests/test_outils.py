@@ -335,6 +335,17 @@ class TestIaac(unittest.TestCase):
     def test_stable(self):
         self.assertEqual(self.synchroniser(self.m, self.base), self.base)
 
+    def test_champ_retire_de_netbox_retire(self):
+        # Une IP retirée d'une interface dans NetBox disparaît de l'IaC ; un ajout manuel sur l'interface reste.
+        ancien = copy.deepcopy(self.base)
+        itf = ancien["ressources_physiques"]["pi31"]["interfaces"]["eth0.10"]
+        itf["note"] = "câble bleu"
+        self.m["equipements"]["pi31"]["interfaces"]["eth0.10"].pop("ip")
+        self.m["equipements"]["pi31"]["interfaces"]["eth0.10"].pop("principale")
+        nouveau = self.synchroniser(self.m, ancien)["ressources_physiques"]["pi31"]["interfaces"]["eth0.10"]
+        self.assertNotIn("ip", nouveau)
+        self.assertEqual(nouveau["note"], "câble bleu")
+
     def test_port_mixte(self):
         self.m["vlans"][40] = {"nom": "VLAN40", "prefixe": "192.168.40.0/24"}
         self.m["equipements"]["commutateur"]["interfaces"]["port7"].update(vlan=20, vlans=[40])
