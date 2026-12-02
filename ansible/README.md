@@ -34,7 +34,10 @@ cd ansible
 ```
 
 Limites de `--check` : les commandes Docker (`up -d`, `create`, bascule) ne sont pas simulées ; seuls les essais à
-blanc et les contrôles d'état sont joués, et la procédure HA s'arrête après « changement prévu ».
+blanc et les contrôles d'état sont joués, et la procédure HA s'arrête après « changement prévu ». Les fichiers ne
+sont pas copiés : la détection lit ceux déjà en place sur les nœuds (le diff des fichiers montre le changement). Les
+images absentes sont tout de même tirées (sans effet sur les conteneurs) : l'essai à blanc de Compose ignore
+`insecure-registries` et échouerait sinon.
 
 Procédure HA (`hosts: fonctionnel`, deux membres) : un seul maître sinon arrêt ; passif d'abord (`create`, agent
 `up -d`, reste passif) ; tout échec arrête le jeu avant de toucher au maître ; bascule (`docker stop` de l'agent du

@@ -1,4 +1,12 @@
 # Un service de classe A ou B (deployer.yml) : rien n'est fait si son conteneur est déjà conforme.
+# Image absente tirée d'abord : l'essai à blanc de Compose ignore insecure-registries (daemon.json).
+- name: "{{ service.nom }} : image tirée du registre si absente"
+  ansible.builtin.command: docker compose pull --policy missing --quiet
+  args:
+    chdir: "{{ home }}/{{ service.chemin }}"
+  changed_when: false
+  check_mode: false
+
 - name: "{{ service.nom }} : changement prévu ?"
   ansible.builtin.command: docker compose up -d --dry-run
   args:

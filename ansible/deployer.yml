@@ -111,6 +111,17 @@
       check_mode: false
       failed_when: agent.stdout == ""
 
+    # L'essai à blanc de Compose ignore insecure-registries (daemon.json) : il échoue sur toute image absente.
+    # On tire donc d'abord les images absentes (sans toucher aux conteneurs) ; un tag inexistant arrête ici.
+    - name: Images absentes tirées du registre
+      ansible.builtin.shell: |
+        set -e
+        {% for d in services_ha | map(attribute='chemin') + [agent_ha.chemin] %}
+        (cd {{ home }}/{{ d }} && docker compose pull --policy missing --quiet)
+        {% endfor %}
+      changed_when: false
+      check_mode: false
+
     - name: Changement prévu (services HA, agent)
       ansible.builtin.shell: |
         set -e
