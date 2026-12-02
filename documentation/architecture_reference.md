@@ -28,7 +28,7 @@ Schéma : `archi_plateforme.drawio` (mode opératoire, lot S).
 | 2 | Contrôle et supervision | `api-rincage`, `scada` | HA de la conduite (pi52) |
 | 3 | Opérations de production | Aucun | Broker UNS, historien, tableaux de bord |
 | 4 | Gestion d'entreprise | Aucun | Hors périmètre actuel |
-| Transverse | Socle | NetBox, `ha-cluster`, FTP et rsync | Registre, dépôt, Ansible, CI, temps, DNS, supervision, GIA |
+| Transverse | Socle | NetBox, `ha-cluster`, FTP et rsync | Registre, dépôt, Ansible, CI, temps, DNS, supervision, journalisation (Syslog), GIA |
 
 L'UNS est un point d'échange transverse entre niveaux. Il ne remplace pas les échanges de contrôle (Modbus, OPC-UA
 vers le SCADA).
@@ -50,7 +50,7 @@ plage macvlan des conteneurs dans le haut de la plage (VLAN70 : `.224/27`), sans
 | Supervision (niveau 2) | VLAN40 | SCADA, passerelle MQTT | Créée, pi51 raccordé, sans service (lot R) |
 | Opérations et données (niveau 3) | VLAN50 | Broker UNS, historien, tableaux de bord, fichiers métier | Créée, pi51 raccordé, sans service (lot R) |
 | Postes IHM | VLAN60 | Terminaux clients des niveaux 2 et 3 | Créée, sans hôte (lot R) |
-| Infrastructure SII (transverse) | VLAN70 | Services du socle, chacun dans son conteneur : registre (`.20`), NetBox (`.30`), dépôt et forge (`.40`), Ansible (`.50`), DNS (`.53`), temps (`.123`), supervision, GIA ; aucun nœud adressé | Créée ; registre en cours (lot B, étape préalable) |
+| Infrastructure SII (transverse) | VLAN70 | Services du socle, chacun dans son conteneur : registre (`.20`), NetBox (`.30`), dépôt et forge (`.40`), Ansible (`.50`), DNS (`.53`), temps (`.123`), journaux Syslog (`.60`), supervision, GIA ; aucun nœud adressé | Créée ; registre en cours (lot B, étape préalable) |
 | Externe / sas | Réseau de la box | Poste d'administration | Oui |
 
 | Conduit autorisé en cible (source → destination) | Protocole | État |
@@ -65,6 +65,8 @@ plage macvlan des conteneurs dans le haut de la plage (VLAN70 : `.224/27`), sans
 | ⑧ Sas → plateforme (10) : nœuds, commutateur, pare-feu | SSH, HTTP | En place |
 | ⑨ Sas → infrastructure (70) : git, registre, NetBox | SSH, HTTP | Partiel (registre en 70 ; NetBox et git sur le sas) |
 | Zones 40, 50, 60 → 70 | DNS 53, temps 123 (GIA plus tard) | À créer |
+| Plateforme (10) : nœuds, commutateur, pare-feu → 70 | DNS 53, temps 123 | À créer (lot D) |
+| Toutes zones, nœuds, commutateur, pare-feu → journaux (70) | Syslog UDP 514 | À créer (lot J) |
 
 Sans terminaux, le sas accède aux IHM des zones 40 et 50. Tout flux absent de ce tableau est à interdire en fin de
 chantier.

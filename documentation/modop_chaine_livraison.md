@@ -70,6 +70,7 @@ Un lot à la fois, une branche par lot, validation de l'administrateur avant le 
 | E | NetBox, forge et CI sur la plateforme | C, décision serveur |
 | F | Coupure d'internet : préparation et répétition | D, E, sur demande de l'administrateur |
 | S | Schéma d'architecture draw.io (documentaire) | 0 |
+| J | Journalisation centralisée (Syslog), en fin de chantier | D (heure et noms locaux) |
 
 L'étape 2 (UNS) peut commencer après le lot C. Les zones de la cible (référence, D9) sont créées au lot R.
 
@@ -294,6 +295,20 @@ NetBox, source de vérité, tourne aujourd'hui sur le poste d'administration, ho
 4. Tout échec : noter la dépendance, rétablir si nécessaire, corriger, rejouer.
 
 **Terminé** quand le scénario passe, avec pour seules exceptions les dépendances acceptées au registre.
+
+## Lot J : journalisation centralisée (Syslog)
+
+Demandé par l'administrateur le 2026-12-02, en fin de chantier. Fonction prévue sur la page Cible (VLAN70).
+
+| Élément | Cible |
+|---|---|
+| Collecteur | Conteneur `journaux` en `192.168.70.60`, classe B (journaux conservés dans son volume, rotation et durée de conservation à fixer) ; image construite, version figée |
+| Sources | Nœuds (journald ou rsyslog vers le collecteur), pare-feu et commutateur (configurés par l'administrateur), conteneurs si utile |
+| Flux | Syslog UDP 514 depuis toutes les zones, déclarés dans NetBox (référence §3) |
+| Prérequis | Heure commune et noms locaux (lot D) |
+
+**Recette** : un message de chaque source arrive horodaté en UTC ; collecteur arrêté, aucune source ni le procédé
+n'est gêné ; sauvegarde et restauration des journaux essayées.
 
 ## Lot S : schéma d'architecture
 
