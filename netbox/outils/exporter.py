@@ -130,7 +130,7 @@ def exporter(nb, slug_site="sii-lab"):
         if v.get("description"):
             s["description"] = v["description"]
         ctx = v.get("local_context_data") or {}
-        for cle in ("source", "chemin", "classe", "passerelle", "fichiers", "amorcage"):
+        for cle in ("source", "chemin", "classe", "passerelle", "fichiers", "amorcage", "hotes_dns"):
             if cle in ctx:
                 s[cle] = ctx[cle]
         ip_vm = {}

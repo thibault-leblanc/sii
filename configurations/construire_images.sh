@@ -53,3 +53,5 @@ construire agent-ha      1.1.1    conteneurs/cluster
 construire agent-sync    1.0.0    conteneurs/donnees/agent-sync
 construire serveur-ftp   1.0.0    conteneurs/donnees/serveur
 construire scada-fuxa    1.3.3-1  conteneurs/scada
+construire dns           1.0.0    conteneurs/dns
+construire temps         1.0.0    conteneurs/temps

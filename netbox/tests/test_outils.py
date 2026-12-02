@@ -250,6 +250,28 @@ class TestGeneration(unittest.TestCase):
         self.assertEqual([s["nom"] for s in g["services_ha"]], ["api-rincage", "sim-rincage"])
         self.assertEqual((g["agent_ha"]["nom"], g["vip"], g["maitre_nominal"]), ("ha-cluster", "192.168.10.251", "pi31"))
 
+    def test_hotes_dns(self):
+        # Résolveur local (lot D) : noms générés depuis NetBox, déposés pour le service qui les demande.
+        m = copy.deepcopy(self.m)
+        m["services"]["essai-dns"] = {
+            "cluster": "infra", "description": "essai", "source": "configurations/conteneurs/dns",
+            "chemin": "dns", "classe": "A", "hotes_dns": "hotes/sii.hosts", "ip": {"vlan70": "192.168.70.53/24"},
+            "compose": {"service": "dns", "image": "essai:1.0", "container_name": "dns", "restart": "unless-stopped"}}
+        self.assertEqual(valider(m)[0], [])
+        f = generer(m)
+        hotes = f["pi51/dns/hotes/sii.hosts"].splitlines()
+        for ligne in ("192.168.10.10 pi31", "192.168.70.20 registre", "192.168.70.53 essai-dns",
+                      "192.168.10.251 coeur-sii",
+                      "192.168.20.20 api-rincage-vlan20 api-rincage",  # plusieurs adresses : nom seul sur la première
+                      "192.168.30.20 api-rincage-vlan30",
+                      "192.168.10.1 pare-feu-vlan10 pare-feu",  # sans adresse principale : celle du VLAN10
+                      "192.168.1.200 pare-feu-igc0"):  # hors VLAN : nom de l'interface
+            self.assertIn(ligne, hotes)
+        self.assertEqual(len({l.split()[0] for l in hotes[1:]}), len(hotes) - 1)  # une ligne par adresse
+        self.assertNotIn("pi31/dns/hotes/sii.hosts", f)  # seulement sur les nœuds du service
+        m["services"]["essai-dns"]["hotes_dns"] = "../sii.hosts"
+        self.assertTrue(any("hotes_dns" in e for e in valider(m)[0]))
+
     def test_service_publie_sur_l_hote(self):
         # Sans IP macvlan, le service répond sur l'IP du nœud qui l'héberge (ex. registre sur 192.168.10.12:5000).
         m = copy.deepcopy(self.m)

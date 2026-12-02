@@ -25,6 +25,7 @@ Règles d'un script de migration :
 | `2026-12-02_classes_services.py` | Lot C : classe de déploiement de chaque service (A simple, B persistant, C HA ; référence §5.1), lue par l'inventaire Ansible. |
 | `2026-12-02_agent_ha_1_1_0.py` | Lot C : agent HA 1.1.0 sans chargeur d'images, volume `../.agent-ha:/etat` retiré (`--retour` : 1.0.0). |
 | `2026-12-02_agent_ha_1_1_1.py` | Lot C : agent HA 1.1.1, arrêt des services attendu à l'arrêt de l'agent (`--retour` : 1.1.0). |
+| `2026-12-02_services_base.py` | Lot D (**préparée, non appliquée**) : services `dns` (`.70.53`) et `temps` (`.70.123`) en VLAN70, flux des nœuds et vers le pare-feu (`--retour` : retrait). |
 
 Les changements ponctuels (une description, une IP) peuvent se faire dans l'interface de NetBox, suivis de
 `synchro.py`.

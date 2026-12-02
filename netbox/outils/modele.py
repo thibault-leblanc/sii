@@ -310,6 +310,9 @@ def valider(m, racine_repo=RACINE_REPO):
                     err.append(f"{ou} : {cle} '{dest}' : fichier '{source}' introuvable dans le repo")
                 if dest.startswith("/") or ".." in Path(dest).parts:
                     err.append(f"{ou} : {cle} '{dest}' doit être relatif au dossier du service")
+        h = s.get("hotes_dns")
+        if h is not None and (not isinstance(h, str) or not h or h.startswith("/") or ".." in Path(h).parts):
+            err.append(f"{ou} : hotes_dns '{h}' doit être un chemin relatif au dossier du service")
         if s.get("passerelle") and s["passerelle"] not in (s.get("ip") or {}):
             err.append(f"{ou} : passerelle '{s['passerelle']}' n'est pas un réseau du service")
         for reseau, adresse in (s.get("ip") or {}).items():

@@ -33,10 +33,11 @@ donnees/sii.yaml ──────────▶ NetBox ───────�
 | Notion | Dans NetBox | Effet |
 |---|---|---|
 | Nœud | Device ; clusters dans le champ personnalisé `clusters` (plusieurs possibles) | netplan et réseaux macvlan générés |
-| Service | VM du cluster cible, contexte local : `chemin`, `source`, `compose`, `passerelle`, `fichiers`, `amorcage` | un compose par membre du cluster |
+| Service | VM du cluster cible, contexte local : `chemin`, `source`, `compose`, `passerelle`, `fichiers`, `amorcage`, `hotes_dns` | un compose par membre du cluster |
 | `ha` | étiquette sur la VM | piloté par l'agent HA (`config_cluster.json`) |
 | `fichiers` | `{destination: fichier du repo}` | déposé à chaque publication (configurations des applications) |
 | `amorcage` | `{destination: fichier du repo}` | déposé **seulement s'il est absent** (état d'exécution jamais écrasé, ex. projet FUXA) |
+| `hotes_dns` | destination (chemin relatif) | noms de la plateforme au format hosts, générés depuis NetBox (résolveur local, lot D) |
 | `passerelle` | réseau du service | route par défaut d'un conteneur à plusieurs réseaux (`gw_priority`) |
 | Ports et clients | Service NetBox, champ `clients` | matrice de flux, liste de contrôle du pare-feu |
 

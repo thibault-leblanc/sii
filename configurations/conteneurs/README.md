@@ -11,6 +11,8 @@ Un dossier par image : code, `Dockerfile` (versions figées), `.dockerignore`, c
 | [`scada/`](scada/README.md) | **En service** | SCADA FUXA |
 | [`donnees/`](donnees/readme.md) | **En service** | Serveur FTP et agent rsync par VLAN |
 | [`registre/`](registre/README.md) | **En service** | Registre d'images local, image tierce : fiche seulement |
+| [`dns/`](dns/README.md) | Préparé (lot D) | Résolveur DNS local (dnsmasq), noms générés depuis NetBox |
+| [`temps/`](temps/README.md) | Préparé (lot D) | Serveur de temps local (chrony) |
 | [`scada-dev/`](scada-dev/README.md) | Essais | FUXA de développement du poste d'administration |
 
 Les premiers prototypes (cuve chauffée, serveur OPC-UA de test) ont été retirés du dépôt le 2026-11-24 : archive
