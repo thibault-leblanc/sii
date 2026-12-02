@@ -9,11 +9,10 @@ par le socket Docker (`network_mode: host`, `privileged`).
 | Fichier | Rôle |
 |---|---|
 | `Dockerfile` | Alpine figée, keepalived, client Docker, Python (lecture de la config), `arping`. |
-| `scripts/entrypoint.sh` | Lit `config_cluster.json`, écrit la configuration keepalived, lance le chargeur d'images et le garde-fou, puis keepalived. |
+| `scripts/entrypoint.sh` | Lit `config_cluster.json`, écrit la configuration keepalived, lance le garde-fou, puis keepalived. |
 | `scripts/check_health.sh` | Sonde : le maître est sain si **chaque** service piloté tourne. |
 | `scripts/action.sh` | Transitions MASTER / BACKUP / FAULT / STOP : démarrer ou arrêter les services. |
 | `scripts/garde_fou.sh` | Sans la VIP, aucun service piloté ne doit tourner : arrêt sous 20 s. |
-| `scripts/auto_loader.sh` | Charge les images déposées dans `~/images` du nœud. |
 
 Configuration : `~/config_cluster.json` du nœud, **générée depuis NetBox** (groupe VRRP `coeur-sii`, services `ha`,
 priorités, IP des services). Le compose de l'agent est généré lui aussi (`~/ha-cluster/docker-compose.yml`).
@@ -52,17 +51,19 @@ repart à froid : relancer « Marche » dans le SCADA.
 | `nopreempt` | Évite les allers-retours (deux redémarrages à froid) et les bascules en boucle (audit H2). |
 | Interface VRRP `critical` dans netplan (généré) | `systemd-networkd` retirait la VIP à chaque application de netplan (constat du 2026-12-01, écart E14, lot V). |
 | Sonde `interval 10 / timeout 8 / fall 3` | Un Pi 3B chargé dépassait les délais : bascules intempestives. |
-| Chargeur limité à `~/images` | Un `.tar` déposé par FTP pouvait remplacer une image (audit, constat n°1). |
+| Plus de chargeur d'images (1.1.0, lot C) | Les images ne viennent que du registre local, versionnées dans NetBox ; le chargeur de `~/images` (limité à ce dossier après le constat n°1 de l'audit) est retiré. |
 
 Le détail des tests (scénarios rejoués en image puis sur les nœuds) est dans `documentation/journal_exploitation.md`.
 
 ## Construire et déployer
 
 ```sh
-sh configurations/construire_images.sh agent-ha
-# puis, sur le passif d'abord puis sur le maître (bascule contrôlée) :
-scp configurations/images/agent-ha.tar piXX@...:images/ && ssh piXX@... 'docker load -i ~/images/agent-ha.tar && cd ~/ha-cluster && docker compose up -d'
+sh configurations/construire_images.sh agent-ha   # version augmentée dans le script : jamais réécrite
 ```
+
+Puis la version dans NetBox (migration), `synchro.py`, commit, `git push plateforme main`, et sur pi51
+`ansible-playbook deployer.yml` : procédure HA (passif d'abord, bascule, ancien maître, retour sur pi31), voir
+`ansible/README.md`.
 
 Tester sans les Pi : construire l'image en local et lancer les scripts avec un faux `docker` (voir les scénarios
 du journal, 2026-11-22 et 2026-11-23).

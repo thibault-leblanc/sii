@@ -279,7 +279,7 @@ def fiche(m, noeud, chemins):
     services = sorted((n, s) for n, s in (m.get("services") or {}).items() if noeud in membres(m, s["cluster"]))
     l = [f"# {noeud}", "",
          "> Dossier **généré** par `netbox/outils/generer.py` depuis NetBox : ne pas le modifier à la main.",
-         "> Modifier NetBox, puis `python netbox/outils/synchro.py` ; publier avec `sh netbox/genere/publier.sh`.", "",
+         "> Modifier NetBox, puis `python netbox/outils/synchro.py` ; déployer avec Ansible depuis pi51 (`ansible/README.md`).", "",
          "| | |", "|---|---|",
          f"| Rôle | {m['roles'][eq['role']]['nom']} : {eq.get('description', '')} |",
          f"| Matériel | {t.get('modele', '') if t.get('modele', '').startswith(t.get('fabricant', '')) else (t.get('fabricant', '') + ' ' + t.get('modele', '')).strip()} |",
@@ -316,7 +316,7 @@ def fiche(m, noeud, chemins):
           "- Clé SSH du poste d'administration dans `~/.ssh/authorized_keys` ; compte et nom d'hôte = `" + noeud + "`.",
           "- Docker installé (`configurations/machines/installation_docker.sh`), mises à jour automatiques "
           "désactivées (`configurations/machines/apt/`).",
-          "- Images dans `~/images` (`configurations/images/`, chargées par `docker load` ou par l'agent HA)."]
+          "- Images tirées du registre local par `docker compose` (versions figées dans NetBox)."]
     # Clés de services clients venant d'autres nœuds (ex. agents rsync de pi51) : une ligne par nœud d'origine.
     clients_par_hote = {}
     for p in (eq.get("ports") or {}).values():

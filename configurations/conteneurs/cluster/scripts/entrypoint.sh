@@ -59,6 +59,5 @@ EOF
 echo "Agent HA : $(uname -n) priorité $PRIORITE, VIP $VIP, VRID $VRID sur $IFACE, services : $(tr '\n' ' ' < /etc/keepalived/services)"
 # Le premier BACKUP vient du démarrage de keepalived, pas d'une perte de maîtrise (voir action.sh).
 touch /tmp/demarrage
-/usr/local/bin/auto_loader.sh &
 /usr/local/bin/garde_fou.sh &
 exec keepalived -n -l -D -f /etc/keepalived/keepalived.conf

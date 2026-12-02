@@ -23,6 +23,7 @@ Règles d'un script de migration :
 | `2026-12-02_registre_conteneur.py` | D11 : registre dans son conteneur en `192.168.70.20` (macvlan `vlan70`), plage macvlan `.224/27` du VLAN70, adresses `.70.1X` retirées des nœuds. |
 | `2026-12-02_images_versionnees.py` | Lot B : images versionnées `192.168.70.20:5000/sii/<nom>:<version>` pour chaque service (`--retour` : anciens noms). |
 | `2026-12-02_classes_services.py` | Lot C : classe de déploiement de chaque service (A simple, B persistant, C HA ; référence §5.1), lue par l'inventaire Ansible. |
+| `2026-12-02_agent_ha_1_1_0.py` | Lot C : agent HA 1.1.0 sans chargeur d'images, volume `../.agent-ha:/etat` retiré (`--retour` : 1.0.0). |
 
 Les changements ponctuels (une description, une IP) peuvent se faire dans l'interface de NetBox, suivis de
 `synchro.py`.

@@ -143,9 +143,9 @@ Quatre images portent des correctifs de l'audit (détail dans `documentation/aud
 | `agent-ha` | images lues seulement dans `~/images`, pas d'arrêt du procédé au démarrage de l'agent, sonde par service | pi31, pi32 |
 | `agent-sync` | synchro suspendue si la source est vide, délai de connexion de 5 s | pi51 |
 
-**Depuis le lot B (2026-12-02)**, les images sont tirées du registre local (`docker compose pull`, noms versionnés
-dans NetBox) ; la copie de `.tar` ci-dessous ne sert plus qu'en secours, jusqu'au retrait du chargeur (lot C).
-Anciens `.tar` (dossier `configurations/images/`, hors git) :
+**Historique.** Depuis le lot B, les images sont tirées du registre local (noms versionnés dans NetBox) ; depuis le
+lot C (agent HA 1.1.0), le chargeur de `~/images` est retiré et le déploiement passe par Ansible (`ansible/`). Les
+gestes ci-dessous (`.tar`, `docker load`) sont ceux de la première mise en service. Anciens `.tar` :
 
 ```sh
 ssh pi31@192.168.10.10 mkdir -p images ; ssh pi32@192.168.10.11 mkdir -p images
@@ -254,12 +254,13 @@ Après chaque bascule, le procédé repart à froid : relancer « Marche » dans
 - **Basculer volontairement** (maintenance du maître) : `docker stop ha-cluster` sur le maître, puis
   `docker start ha-cluster` quand la maintenance est finie. Il revient en passif.
 - **Revenir sur le nœud nominal** (pi31) : même geste sur le maître du moment (pi32).
-- **Mettre à jour l'agent** : `cd ~/ha-cluster && docker compose up -d` sur le passif d'abord, puis sur le maître
-  (bascule contrôlée).
+- **Déployer un changement** (nouvelle version d'image, compose, configuration) : NetBox, `synchro.py`, commit,
+  `git push plateforme main`, puis sur pi51 `ansible-playbook deployer.yml` (`ansible/README.md`). Pour l'automate,
+  le simulateur et l'agent, il applique la procédure HA (passif d'abord, bascule, retour sur pi31).
 - **Automate et simulateur** : ne **jamais** faire `docker compose up` dans leurs dossiers, seulement
   `docker compose create` (après un changement d'image ou de compose). C'est l'agent qui les démarre.
-- **Nouvelle image** : déposer le `.tar` dans `~/images` du nœud. L'agent la charge dans la minute. Recréer ensuite
-  le conteneur (`docker compose create`) sur le passif, puis basculer.
+- **Nouvelle image** : construite et poussée dans le registre (`configurations/construire_images.sh`, version
+  jamais réécrite), puis version dans NetBox et déploiement ci-dessus. Plus de `.tar` ni de chargeur (lot C).
 
 ### (Ré)installer un nœud du cluster fonctionnel
 
@@ -272,12 +273,12 @@ Depuis Git Bash, à la racine du repo (exemple : pi31) :
 3. Fichiers générés, configurations des applications comprises (`fichiers` du modèle) :
    `tar -C configurations/machines/pi31 --exclude=README.md --exclude=.genere-par-netbox -cf - . | ssh pi31@192.168.10.10 'tar -C ~ --no-overwrite-dir -xf -'`
    (ou `sh netbox/genere/publier.sh --appliquer` pour tous les nœuds).
-4. Images : `scp configurations/images/{api-rincage,sim-rincage,agent-ha}.tar pi31@192.168.10.10:images/`.
+4. Registre : `/etc/docker/daemon.json` (`ansible-playbook socle.yml --limit pi31` depuis pi51, ou à la main).
 5. Sur le nœud : `sudo netplan try --config-file ~/99-pi31-netplan.yaml` (confirmer), puis
    `sudo install -m 600 ~/99-pi31-netplan.yaml /etc/netplan/ && sudo rm -f /etc/netplan/99-pi31-netplan.*.yaml`,
-   `sh ~/creation_vlan.sh`, `for t in ~/images/*.tar; do docker load -i "$t"; done`,
+   `sh ~/creation_vlan.sh`,
    `mkdir -p ~/donnees/vlan20/donnees ~/donnees/vlan30/donnees`,
-   `docker compose create` dans `~/api/rincage` et `~/simulation/rincage`, puis
+   `docker compose create` dans `~/api/rincage` et `~/simulation/rincage` (images tirées du registre), puis
    `cd ~/ha-cluster && docker compose up -d` (le nœud démarre passif).
 6. Synchro : `ssh pi51@192.168.10.12 'cat ~/.ssh/id_rsa.pub' | ssh pi31@192.168.10.10 'cat >> ~/.ssh/authorized_keys'`.
 7. Contrôle : `collecte.sh` puis `derive.py`.
@@ -295,8 +296,8 @@ jour de l'image : `docker load`, puis `cd ~/scada && docker compose up -d`. Vér
    `migrations/` (script relançable) pour un changement structurant. Noter l'intervention dans le journal.
 2. **Synchroniser** : `python outils/synchro.py` (export vers `sii.yaml`, `iaac/infrastructure.json`, génération,
    tests). Relire `git status` / `git diff`.
-3. **Publier** : `sh genere/publier.sh` (aperçu), puis `--appliquer` ; appliquer sur le nœud (compose `create`
-   pour les services HA, `up -d` pour les autres).
+3. **Déployer** : commit, `git push plateforme main`, puis sur pi51 `git pull --ff-only` et
+   `ansible-playbook deployer.yml` (`--check` d'abord ; `ansible/README.md`). Secours : `sh genere/publier.sh`.
 4. **Contrôler** : `collecte.sh` sur chaque nœud, puis `python outils/derive.py collecte/` : 0 écart.
 5. **Commiter** : le garde-fou (`.githooks/pre-commit`) refuse si NetBox et le repo divergent ou si un test échoue.
 

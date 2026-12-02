@@ -13,7 +13,7 @@ déployé, et `git diff` l'effet de chaque changement fait dans NetBox. Ils ne s
 
 1. modifier NetBox, puis `python netbox/outils/synchro.py` (régénère les dossiers) ;
 2. relire `git diff configurations/machines/` ;
-3. publier : `sh netbox/genere/publier.sh` (aperçu), puis `--appliquer` ;
+3. déployer : Ansible depuis pi51 (`ansible/README.md`) ; secours : `sh netbox/genere/publier.sh` ;
 4. contrôler : `collecte.sh` puis `derive.py` (0 écart) ; commiter.
 
 Un dossier porte la marque `.genere-par-netbox` : le générateur le vide et le réécrit entièrement (un fichier
@@ -23,7 +23,7 @@ retiré de NetBox disparaît). Le garde-fou de commit refuse un dossier qui ne c
 ## Conventions et préparation de l'hôte
 
 Hôte Ubuntu Server 26.04 arm64 ; compte et nom d'hôte = nom du nœud ; données dans `~/donnees/vlanXX/donnees` ;
-images dans `~/images`. Procédure complète de (ré)installation : `netbox/README.md`, « (Ré)installer un nœud ».
+images tirées du registre local. Procédure complète de (ré)installation : `netbox/README.md`, « (Ré)installer un nœud ».
 
 Mettre à jour les paquets d'un nœud : décision explicite, **nœud passif d'abord** ; sur le maître, basculer avant
 (`docker stop ha-cluster`), mettre à jour, puis relancer l'agent.
