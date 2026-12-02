@@ -110,7 +110,8 @@ class TestGeneration(unittest.TestCase):
                 attendu = {
                     "id": 10, "link": "eth0", "dhcp4": False, "addresses": [ip],
                     "routes": [{"to": "default", "via": "192.168.10.1"}],  # route sur l'interface virtuelle (I2)
-                    "nameservers": {"addresses": ["1.1.1.1", "8.8.8.8"]}}
+                    # DNS local puis pare-feu (lot D, D3 ; avant : 1.1.1.1 et 8.8.8.8)
+                    "nameservers": {"addresses": ["192.168.70.53", "192.168.10.1"]}}
                 if n in ("pi31", "pi32"):
                     attendu["critical"] = True  # interface VRRP (lot V)
                 self.assertEqual(reseau["vlans"]["eth0.10"], attendu)
