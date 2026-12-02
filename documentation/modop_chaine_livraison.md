@@ -63,6 +63,7 @@ Un lot à la fois, une branche par lot, validation de l'administrateur avant le 
 | A | Registre | 0 |
 | R | Réseau : zones 40 à 70 (référence, D9 et D10) | A |
 | V | Protection de la VIP contre la réapplication de netplan (référence, E14) | R |
+| H | Performances et robustesse de la HA (débranchements, isolement, reprise à chaud) | V ; conseillé après C |
 | B | Images versionnées | R (adresse finale du registre) |
 | C | Dépôt local, Ansible, fiches de brique | B |
 | D | Services de base locaux | C |
@@ -156,6 +157,29 @@ inchangée. **Retour arrière** : retirer le réglage par migration.
 `KeepConfiguration=true`), sans nouveau champ NetBox ; essais sur pi32 (témoin conservé par `networkctl
 reconfigure`, `reload` et lors de la transition) ; actif sur pi32, installé sur pi31 sans application (effectif au
 prochain démarrage ou à une application de netplan). Méthode corrigée : `netplan try --config-file`.
+
+## Lot H : performances et robustesse de la HA
+
+Point de départ mesuré (2026-12-01, bascule contrôlée) : procédé arrêté ~15 s, coupure vue du poste 21 s (Modbus) et
+35 s (OPC-UA) ; l'automate met ~8 s à s'arrêter ; reprise à froid (« Marche » à relancer) ; horloges décalées de
+plusieurs secondes. Non testés : débranchement d'un câble, isolement d'un nœud, retour d'un nœud isolé.
+
+Pistes (à trier avec l'administrateur, une à la fois, mesurée avant et après) :
+
+| # | Piste | Gain attendu |
+|---|---|---|
+| H1 | **Banc de bascule** : script de scénarios (arrêt de l'agent, panne d'un service, redémarrage, câble débranché puis rebranché) avec sondes horodatées et rapport | Mesures reproductibles, non-régression de la HA |
+| H2 | **Auto-isolement** : un nœud qui perd sa passerelle ou son voisin (sonde vers `.10.1` et pi51, `track_interface eth0`) passe en FAULT et arrête ses services | Pas de double maître au rebranchement d'un câble (cerveau divisé) |
+| H3 | **Témoin tiers** (pi51) pour départager deux nœuds qui ne se voient plus ; VRRP en unicast entre pairs | Décision sûre à deux nœuds |
+| H4 | **Arrêt rapide de l'automate** (signal de fin traité, délai d'arrêt réduit) | Bascule plus courte (~8 s gagnées) |
+| H5 | **Détection plus rapide** d'une panne de service (événements Docker plutôt que sonde toutes les 10 s, `fall 3`) | Panne de service détectée en quelques secondes au lieu de ~30 s |
+| H6 | **Reprise à chaud** : état de l'automate (« Marche », consignes) conservé et rejoué au démarrage | Plus de « Marche » à relancer après bascule (audit H4) |
+| H7 | **Simulateur hors de la paire HA** (le procédé physique ne bascule pas dans la réalité) | Bascule réaliste : seul l'automate change de nœud |
+| H8 | **Horloges** synchronisées localement (lot D) et journalisation des bascules (alerte) | Chronologies fiables, bascules visibles |
+
+**Recette** : chaque piste retenue améliore la mesure du banc (H1) sans dégrader les autres scénarios ; aucun
+doublon d'IP dans aucun scénario ; `derive.py` 0 écart. Les essais de débranchement se font avec l'administrateur,
+procédé à l'arrêt ou accepté comme interrompu.
 
 ## Lot B : images versionnées
 
