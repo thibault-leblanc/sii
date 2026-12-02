@@ -50,6 +50,11 @@ class TestModele(unittest.TestCase):
         erreurs, _ = valider(self.m)
         self.assertTrue(any("à la fois non étiqueté et étiqueté" in e for e in erreurs), erreurs)
 
+    def test_ip_publiee_hors_du_noeud_detectee(self):
+        self.m["services"]["registre"]["compose"]["ports"] = ["192.168.70.99:5000:5000"]
+        erreurs, _ = valider(self.m)
+        self.assertTrue(any("192.168.70.99" in e for e in erreurs), erreurs)
+
     def test_client_inconnu_detecte(self):
         self.m["services"]["sim-rincage"]["ports"]["modbus"]["clients"].append("fantome")
         erreurs, _ = valider(self.m)
@@ -113,6 +118,14 @@ class TestGeneration(unittest.TestCase):
                 self.assertIs(vlans["eth0.10"].get("critical"), True)
                 self.assertNotIn("critical", vlans["eth0.20"])
         self.assertNotIn("critical", lire_yaml(self.f["pi51/99-pi51-netplan.yaml"])["network"]["vlans"]["eth0.10"])
+
+    def test_netplan_routage_par_source(self):
+        # Interface à IP non principale : elle répond par sa propre passerelle (sinon réponse par le VLAN10, rejetée).
+        v = lire_yaml(self.f["pi51/99-pi51-netplan.yaml"])["network"]["vlans"]
+        self.assertEqual(v["eth0.70"]["routes"], [{"to": "default", "via": "192.168.70.1", "table": 70}])
+        self.assertEqual(v["eth0.70"]["routing-policy"], [{"from": "192.168.70.12", "table": 70}])
+        self.assertNotIn("routing-policy", v["eth0.10"])
+        self.assertNotIn("routes", v["eth0.40"])  # sans IP : rien
 
     def test_compose_automate(self):
         doc = lire_yaml(self.f["pi31/api/rincage/docker-compose.yml"])
@@ -227,6 +240,10 @@ class TestGeneration(unittest.TestCase):
         s = lire_yaml(generer(m)["pi51/essai-hote/docker-compose.yml"])["services"]["essai-hote"]
         self.assertEqual(s["ports"], ["192.168.10.12:5000:5000"])
         self.assertNotIn("networks", s)
+        m["services"]["essai-hote"]["compose"]["ports"] = ["192.168.70.12:5000:5000"]  # écoute sur une autre IP du nœud
+        lignes = {(l["client"], l["service"]): l for l in flux(m)}
+        self.assertEqual((lignes[("pi31", "essai-hote/http")]["source"], lignes[("pi31", "essai-hote/http")]["destination"],
+                          lignes[("pi31", "essai-hote/http")]["pare_feu"]), ("192.168.70.10", "192.168.70.12", "non"))
 
 
 def collecte_conforme(m, noeud):

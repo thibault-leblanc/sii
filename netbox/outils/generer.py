@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 from modele import (RACINE_REPO, charger, clusters_de, cluster_du_vrrp, console_utf8, ecrire_yaml, ip_principale,
-                    ips_de, membres, passerelle, ports_compacts, ports_explicites, reseaux_macvlan, est_ubuntu,
+                    ips_de, ips_publiees, membres, passerelle, ports_compacts, ports_explicites, reseaux_macvlan, est_ubuntu,
                     valider, vid_de_reseau)
 
 ENTETE = "# Généré par netbox/outils/generer.py depuis NetBox. Ne pas modifier à la main.\n"
@@ -39,11 +39,16 @@ def netplan(m, noeud):
             ip = ipaddress.ip_interface(itf["ip"])
             conf["dhcp4"] = False
             conf["addresses"] = [str(ip)]
+            gw = passerelle(m, ip.network)
             if itf.get("principale"):
-                gw = passerelle(m, ip.network)
                 if gw:
                     conf["routes"] = [{"to": "default", "via": gw}]
                 conf["nameservers"] = {"addresses": list(m["dns"])}
+            elif gw and itf.get("vlan"):
+                # Routage par source : ce qui part de cette IP repart par la passerelle de son VLAN (table = n° de
+                # VLAN). Sinon la réponse sortirait par le VLAN10 et le pare-feu la rejetterait (routage asymétrique).
+                conf["routes"] = [{"to": "default", "via": gw, "table": itf["vlan"]}]
+                conf["routing-policy"] = [{"from": str(ip.ip), "table": itf["vlan"]}]
         if inom in vrrp:
             conf["critical"] = True
         (vlans if itf.get("parent") else ethernets)[inom] = conf
@@ -108,9 +113,14 @@ def config_cluster(m, gnom):
 
 
 def hotes(m, proprio):
-    """Service publié sur l'hôte (sans IP macvlan) : il répond sur l'IP principale des nœuds de son cluster."""
+    """Service publié sur l'hôte (sans IP macvlan) : il répond sur l'IP de publication (compose.ports
+    « IP:port_hôte:port ») si elle est donnée, sinon sur l'IP principale des nœuds de son cluster."""
     s = m.get("services", {}).get(proprio)
-    return [ip for n in membres(m, s["cluster"]) if (ip := ip_principale(m, n))] if s else []
+    if not s:
+        return []
+    publiees = ips_publiees(s)
+    sur_noeuds = [i for n in membres(m, s["cluster"]) for i in ips_de(m, n) if str(i.ip) in publiees]
+    return sur_noeuds or [ip for n in membres(m, s["cluster"]) if (ip := ip_principale(m, n))]
 
 
 def flux(m):

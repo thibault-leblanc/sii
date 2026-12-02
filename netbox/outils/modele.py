@@ -91,6 +91,19 @@ def ips_de(m, proprietaire):
     return [ipaddress.ip_interface(ip) for ip in (s.get("ip") or {}).values()]
 
 
+def ips_publiees(service):
+    """IP de publication sur l'hôte lues dans compose.ports (« IP:port_hôte:port_conteneur »)."""
+    sortie = []
+    for p in (service.get("compose") or {}).get("ports") or []:
+        morceaux = str(p).split(":")
+        if len(morceaux) == 3:
+            try:
+                sortie.append(str(ipaddress.ip_address(morceaux[0])))
+            except ValueError:
+                pass
+    return sortie
+
+
 def ip_principale(m, proprietaire):
     if proprietaire in m.get("equipements", {}):
         for itf in (m["equipements"][proprietaire].get("interfaces") or {}).values():
@@ -276,6 +289,11 @@ def valider(m, racine_repo=RACINE_REPO):
                 err.append(f"{ou} : compose.{cle} manquant")
         if "networks" in c:
             err.append(f"{ou} : ne pas mettre 'networks' dans compose, il est généré depuis 'ip'")
+        if s.get("cluster") in (m.get("clusters") or {}):
+            sur_noeuds = {str(i.ip) for n in membres(m, s["cluster"]) for i in ips_de(m, n)}
+            for ip in ips_publiees(s):
+                if ip not in sur_noeuds:
+                    err.append(f"{ou} : compose.ports publie sur {ip}, qui n'est pas une IP des nœuds du cluster")
         if s.get("ha") and c.get("restart", "no") != "no":
             avert.append(f"{ou} : service HA avec restart '{c['restart']}' : Docker le relancera au démarrage "
                          "du nœud, même passif (doublon d'IP, audit n°3). Mettre restart: \"no\"")
