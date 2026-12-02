@@ -50,7 +50,7 @@ plage macvlan des conteneurs dans le haut de la plage (VLAN70 : `.224/27`), sans
 | Supervision (niveau 2) | VLAN40 | SCADA, passerelle MQTT | Créée, pi51 raccordé, sans service (lot R) |
 | Opérations et données (niveau 3) | VLAN50 | Broker UNS, historien, tableaux de bord, fichiers métier | Créée, pi51 raccordé, sans service (lot R) |
 | Postes IHM | VLAN60 | Terminaux clients des niveaux 2 et 3 | Créée, sans hôte (lot R) |
-| Infrastructure SII (transverse) | VLAN70 | Services du socle, chacun dans son conteneur : registre (`.20`), NetBox (`.30`), dépôt et forge (`.40`), Ansible (`.50`), DNS (`.53`), temps (`.123`), journaux Syslog (`.60`), supervision, GIA ; aucun nœud adressé | Créée ; registre en cours (lot B, étape préalable) |
+| Infrastructure SII (transverse) | VLAN70 | Services du socle, chacun dans son conteneur : registre (`.20`), NetBox (`.30`), dépôt et forge (`.40`), Ansible (`.50`), DNS (`.53`), temps (`.123`), journaux Syslog (`.60`), supervision, GIA ; aucun nœud adressé | Créée ; registre en service ; DNS et temps préparés (lot D) |
 | Externe / sas | Réseau de la box | Poste d'administration | Oui |
 
 | Conduit autorisé en cible (source → destination) | Protocole | État |
@@ -170,4 +170,4 @@ Une brique est **terminée** quand les six preuves existent et que son retour ar
 | E14 | La VIP est retirée par `systemd-networkd` si netplan est appliqué sur le maître (constaté le 2026-12-01) | **Traité** (lot V) : interface VRRP `critical`, active sur pi32 et sur pi31 (redémarrage du 2026-12-02) |
 | E13 | Services hors de leur zone cible : registre publié sur l'IP du nœud (cible : conteneur `.70.20`), SCADA en VLAN30 (cible 40), FTP en 20 et 30 (cible 50) | Lot B (étape préalable), puis déplacement service par service |
 | E15 | Versions hétérogènes sur les nœuds (relevé du 2026-12-02) : Docker 29.10.0 / 29.5.2 / 29.5.3, Compose 5.8.0 / 5.1.4 / 5.1.4, noyau 7.0.0-1017 / 1016 / 1023 (pi31 / pi32 / pi51 ; noyau 1023 en attente sur pi32, activé sur pi51 par la coupure du 2026-12-02) | **Traité** (2026-12-02, sans internet : paquets copiés depuis les caches apt) : noyau 7.0.0-1023, Docker 29.10.0, Compose 5.8.0, containerd 2.4.2 sur les trois nœuds. Les autres paquets Ubuntu restent à aligner (dépôt de paquets local, lot D) |
-| E16 | Ansible et le dépôt git tournent sur l'hôte pi51 (VLAN10), pas dans la zone Infrastructure SII (VLAN70, conduits ⑦ et ⑨ de la page Cible) ; nœud d'infrastructure unique : la coupure de pi51 du 2026-12-02 (sous-tension) a arrêté registre, SCADA, FTP et déploiement | Second nœud d'infrastructure (pi52), puis conteneurs en VLAN70 |
+| E16 | Ansible et le dépôt git tournent sur l'hôte pi51 (VLAN10), pas dans la zone Infrastructure SII (VLAN70, conduits ⑦ et ⑨ de la page Cible) ; nœud d'infrastructure unique : la coupure de pi51 du 2026-12-02 (sous-tension) a arrêté registre, SCADA, FTP et déploiement | Second nœud d'infrastructure (pi52) ; conteneurs en VLAN70 proposés (lot D, étape D6) |

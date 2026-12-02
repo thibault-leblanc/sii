@@ -7,7 +7,7 @@
 | Public | agents Claude Code (VS Code, poste d'administration) et administrateur |
 | Règles permanentes | `CLAUDE.md` à la racine : elles priment sur ce document |
 | Cible | `documentation/architecture_reference.md` |
-| Statut | lots 0, S, A, R, V, B et C faits (2026-12-02) ; prochain : lot D (journal d'exploitation) |
+| Statut | lots 0, S, A, R, V, B et C faits (2026-12-02) ; lot D préparé, en attente d'accord (journal d'exploitation) |
 
 ## 1. Objectif et architecture cible
 
@@ -262,17 +262,48 @@ Recette « nouvelle version de l'automate » faite avec l'agent HA (seul changem
 
 ## Lot D : services de base locaux
 
-| Dépendance actuelle | Cible |
-|---|---|
-| DNS `1.1.1.1` et `8.8.8.8` (modèle, netplan) | Résolveur local (pfSense ou pi51), modifié dans NetBox ; netplan appliqué à la main avec `netplan try` |
-| Heure par Internet (chrony, NTS) | chrony sur pi51 comme serveur ; source de temps sans internet à décider (horloge RTC sauvegardée, source matérielle) |
-| `download.docker.com` et dépôts Ubuntu (`installation_docker.sh`) | Cache ou miroir local contenant tous les paquets nécessaires à une réinstallation |
-| Images tierces | Registre (lot B) |
-| Liens GitHub dans `iaac/` (`vers_iaac.py`) | Dépôt local |
-| Sauvegardes | Registre, dépôt git, export NetBox, données FUXA : copie hors de pi51, restauration testée |
+Consignes de l'administrateur (2026-12-02) : respecter la page Cible (non exhaustive) ; tout service séparé et en
+conteneur, avec sa propre IP dans sa zone (D11), sans lien avec un nœud donné, pour aller vers des clusters
+multi-nœuds ; schémas réels (Physique, Logique) mis à jour à chaque étape. Branche `lot-d/services-base`.
 
-Traiter d'abord ce qui touche l'exécution (DNS, heure). Un miroir de paquets n'est monté que si le passage par le
-sas ne suffit pas. Un simple cache ne garantit pas la présence d'un paquet jamais demandé.
+| Étape | Contenu | État au 2026-12-02 | Accord nécessaire |
+|---|---|---|---|
+| D1. DNS | Conteneur `dns` en `192.168.70.53` (dnsmasq) : noms de la plateforme générés depuis NetBox (`sii.internal`), autres noms relayés au résolveur du pare-feu (`.70.1`) | **Préparé** : image `sii/dns:1.0.0` essayée et publiée ; migration `2026-12-02_services_base.py` écrite, **non appliquée** | Migration et déploiement ; règles pfSense |
+| D2. Temps | Conteneur `temps` en `192.168.70.123` (chrony sans réglage de l'horloge de l'hôte) : source le pare-feu, strate 10 sans source | **Préparé** (même migration ; image `sii/temps:1.0.0`) | Idem |
+| D3. Clients | Nœuds : résolveurs `192.168.70.53` puis `192.168.10.1` en secours (`dns` dans NetBox, netplan par `netplan try`, nœud passif d'abord) ; chrony : source `192.168.70.123` (`socle.yml`), sources Ubuntu retirées | À faire après D1 et D2 | netplan, `sudo`, suppression de fichiers |
+| D4. Sauvegardes | Registre, SCADA, FTP, dépôt git de pi51, export NetBox : copie hors de pi51, restauration essayée | À décider : destination (poste, pi31 ou pi32, support dédié), fréquence | Décision d'architecture |
+| D5. Paquets | Tous les paquets d'une réinstallation disponibles sans internet : conteneur `paquets` en VLAN70 (dépôt apt statique alimenté par le sas), ou copie depuis les caches (fait pour E15) | À décider : contenu et forme | Décision d'architecture |
+| D6. Ansible et dépôt (E16) | Ansible (`.70.50`) et dépôt git (`.70.40`) en conteneurs du VLAN70, hors de l'hôte pi51 | Proposé | Décision d'architecture (recoupe le lot E) |
+
+Le lien `vers_iaac.py` → GitHub est reporté au lot E (pas d'interface web sur le dépôt nu). Les images tierces sont
+déjà dans le registre (lot B).
+
+**Règles pfSense** (administrateur ; filtrage à l'entrée) :
+
+| Onglet | Source | Destination | Port |
+|---|---|---|---|
+| VLAN10 | pi31, pi32, pi51 | `192.168.70.53` | UDP et TCP 53 |
+| VLAN10 | pi31, pi32, pi51 | `192.168.70.123` | UDP 123 |
+| WAN | poste `192.168.1.26` | `192.168.70.53` | UDP et TCP 53 (essais) |
+| VLAN70 | `192.168.70.53` | `192.168.70.1` (pare-feu) | UDP et TCP 53 |
+| VLAN70 | `192.168.70.123` | `192.168.70.1` (pare-feu) | UDP 123 |
+
+**D1 et D2, déroulé** : sauvegarde NetBox ; migration ; `synchro.py`, relecture (compose, `dns/hotes/sii.hosts`,
+matrice de flux) ; commit, `git push plateforme` ; sur pi51 `deployer.yml --limit pi51` (classe A : `up -d`, aucun
+autre service touché).
+
+**Recette D1 et D2** : depuis chaque nœud, `dig @192.168.70.53 registre.sii.internal` et un nom d'internet ;
+`chronyd -Q "server 192.168.70.123 iburst"` donne un écart sous 50 ms ; arrêt du conteneur `dns` ou `temps` sans effet
+sur le procédé ; `derive.py` 0 écart ; chaîne SCADA validée.
+
+**Recette D3** : résolution et heure des nœuds par les services locaux (`resolvectl`, `chronyc sources`), VIP
+conservée pendant `netplan try` (lot V) ; arrêt de `dns` : les nœuds passent au secours.
+
+**Retour arrière** : D1 et D2, `2026-12-02_services_base.py --retour` puis `docker compose down` dans `~/dns` et
+`~/temps` ; D3, `dns` remis à `1.1.1.1`, `8.8.8.8` dans NetBox et sources Ubuntu rétablies.
+
+Schémas réels : page Logique à la mise en service de D1 et D2 (conteneurs `dns` et `temps` de pi51), puis à D3 ; page
+Physique seulement si le matériel change.
 
 ## Lot E : NetBox, forge et CI sur la plateforme
 
