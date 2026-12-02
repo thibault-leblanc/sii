@@ -1,4 +1,5 @@
-# Socle des nœuds : Docker présent, registre local déclaré, mises à jour automatiques désactivées, réseaux macvlan.
+# Socle des nœuds : Docker présent, registre local déclaré, mises à jour automatiques désactivées, réseaux macvlan,
+# heure par le serveur de temps local (lot D).
 # Relançable : un second passage ne change rien. Netplan et pare-feu restent manuels (modop, lot C).
 #   cd ~/sii/ansible && ~/ansible/bin/ansible-playbook socle.yml [--limit pi32] [--check --diff]
 - name: Socle des nœuds
@@ -43,9 +44,31 @@
       changed_when: macvlan.stdout | trim | length > 0
       when: (racine ~ '/configurations/machines/' ~ inventory_hostname ~ '/creation_vlan.sh') is file
 
+    # Heure (lot D) : serveurs de temps déclarés dans NetBox (inventaire), à la place des pools NTS d'Ubuntu.
+    - name: Serveurs de temps locaux pour chrony
+      ansible.builtin.copy:
+        dest: /etc/chrony/sources.d/sii.sources
+        content: "{% for s in serveurs_temps %}server {{ s }} iburst\n{% endfor %}"
+        owner: root
+        mode: "0644"
+      notify: Relire les sources de chrony
+      when: serveurs_temps is defined
+
+    - name: Pools Ubuntu de chrony désactivés (fichier renommé, pas supprimé)
+      ansible.builtin.command: >-
+        mv /etc/chrony/sources.d/ubuntu-ntp-pools.sources /etc/chrony/sources.d/ubuntu-ntp-pools.sources.desactive
+      args:
+        removes: /etc/chrony/sources.d/ubuntu-ntp-pools.sources
+      notify: Relire les sources de chrony
+      when: serveurs_temps is defined
+
   handlers:
     # reload et non restart : relit le registre déclaré sans arrêter les conteneurs (ni le procédé).
     - name: Recharger Docker
       ansible.builtin.systemd_service:
         name: docker
         state: reloaded
+
+    - name: Relire les sources de chrony
+      ansible.builtin.command: chronyc reload sources
+      changed_when: true

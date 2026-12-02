@@ -6,7 +6,7 @@ Déploiement de la plateforme depuis **pi51**, à partir de sa copie de travail 
 | Chemin | Nature | Rôle |
 |---|---|---|
 | `inventaire/` | **Généré** par `netbox/outils/generer.py` (marque `.genere-par-netbox`), contrôlé par `synchro.py --verifier` | Groupes = clusters ; par nœud (`host_vars/`) : adresse, compte, services de classe A et B, amorçage ; par cluster HA (`group_vars/`) : VIP, maître nominal, services HA, agent. |
-| `socle.yml` | Écrit à la main | Docker présent, compte dans le groupe `docker`, registre local dans `daemon.json` (`reload`, jamais `restart`), mises à jour automatiques désactivées, réseaux macvlan. Relançable sans changement. |
+| `socle.yml` | Écrit à la main | Docker présent, compte dans le groupe `docker`, registre local dans `daemon.json` (`reload`, jamais `restart`), mises à jour automatiques désactivées, réseaux macvlan, heure par les serveurs de temps locaux (`serveurs_temps` de l'inventaire ; pools Ubuntu renommés en `.desactive`, lot D). Relançable sans changement. |
 | `deployer.yml`, `taches/` | Écrits à la main | Fichiers de `configurations/machines/<nœud>/`, amorçage sans écrasement, contrôle des `.env`, puis services selon leur classe (référence, §5.1) : A `up -d` ; B sauvegarde des volumes dans `~/sauvegardes` puis `up -d` ; C procédure HA (modop, §5). |
 | `ansible.cfg` | Écrit à la main | Inventaire, clé SSH dédiée, Python des nœuds. |
 | `requirements.txt` | Écrit à la main | Versions figées d'Ansible et de ses dépendances. |
@@ -37,7 +37,8 @@ Limites de `--check` : les commandes Docker (`up -d`, `create`, bascule) ne sont
 blanc et les contrôles d'état sont joués, et la procédure HA s'arrête après « changement prévu ». Les fichiers ne
 sont pas copiés : la détection lit ceux déjà en place sur les nœuds (le diff des fichiers montre le changement). Les
 images absentes sont tout de même tirées (sans effet sur les conteneurs) : l'essai à blanc de Compose ignore
-`insecure-registries` et échouerait sinon.
+`insecure-registries` et échouerait sinon. Un service **nouveau** échoue en `--check` (« Unable to change directory ») :
+son dossier n'existe pas encore sur le nœud ; le vrai passage le crée d'abord.
 
 Procédure HA (`hosts: fonctionnel`, deux membres) : un seul maître sinon arrêt ; passif d'abord (`create`, agent
 `up -d`, reste passif) ; tout échec arrête le jeu avant de toucher au maître ; bascule (`docker stop` de l'agent du

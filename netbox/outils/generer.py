@@ -389,10 +389,18 @@ def inventaire(m):
     fichiers = {}
     doc = {"all": {"children": {c: {"hosts": {n: None for n in membres(m, c) if n in noeuds}}
                                 for c in sorted(m.get("clusters") or {}) if any(n in noeuds for n in membres(m, c))}}}
+    variables = {}
     reg = services.get("registre")
     if reg and (reg.get("ports") or {}).get("http"):
         p = reg["ports"]["http"]
-        doc["all"]["vars"] = {"registre": f"{ipaddress.ip_interface(p['ip']).ip}:{ports_explicites(p['ports'])[0]}"}
+        variables["registre"] = f"{ipaddress.ip_interface(p['ip']).ip}:{ports_explicites(p['ports'])[0]}"
+    # Serveurs de temps des nœuds (lot D) : services qui exposent NTP (UDP 123), une ou plusieurs instances.
+    temps = sorted({str(ip.ip) for snom, s in services.items() for p in (s.get("ports") or {}).values()
+                    if p["proto"] == "udp" and 123 in ports_explicites(p["ports"]) for ip in ips_de(m, snom)})
+    if temps:
+        variables["serveurs_temps"] = temps
+    if variables:
+        doc["all"]["vars"] = variables
     fichiers["hosts.yml"] = ecrire_yaml(doc, entete=ENTETE)
     for n in noeuds:
         a_deployer = [(snom, s) for snom, s in sorted(services.items()) if n in membres(m, s["cluster"])]

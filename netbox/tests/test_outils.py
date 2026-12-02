@@ -238,6 +238,7 @@ class TestGeneration(unittest.TestCase):
         hosts = lire_yaml(self.f["inventaire/hosts.yml"])["all"]
         self.assertEqual(sorted(hosts["children"]["fonctionnel"]["hosts"]), ["pi31", "pi32"])
         self.assertEqual(hosts["vars"]["registre"], "192.168.70.20:5000")
+        self.assertEqual(hosts["vars"]["serveurs_temps"], ["192.168.70.123"])  # lot D : services exposant NTP
         pi51 = lire_yaml(self.f["inventaire/host_vars/pi51.yml"])
         self.assertEqual((pi51["ansible_host"], pi51["ansible_user"]), ("192.168.10.12", "pi51"))
         services = {s["nom"]: s for s in pi51["services"]}
