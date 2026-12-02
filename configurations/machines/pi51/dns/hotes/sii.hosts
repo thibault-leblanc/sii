@@ -1,0 +1,26 @@
+# Généré par netbox/outils/generer.py depuis NetBox. Ne pas modifier à la main.
+192.168.10.90 commutateur
+192.168.1.200 pare-feu-igc0
+192.168.10.1 pare-feu-vlan10 pare-feu
+192.168.20.1 pare-feu-vlan20
+192.168.30.1 pare-feu-vlan30
+192.168.40.1 pare-feu-vlan40
+192.168.50.1 pare-feu-vlan50
+192.168.60.1 pare-feu-vlan60
+192.168.70.1 pare-feu-vlan70
+192.168.10.10 pi31
+192.168.10.11 pi32
+192.168.10.12 pi51
+192.168.1.26 poste-admin
+192.168.20.20 api-rincage-vlan20 api-rincage
+192.168.30.20 api-rincage-vlan30
+192.168.70.53 dns
+192.168.20.30 donnees-vlan-20
+192.168.30.30 donnees-vlan-30
+192.168.70.20 registre
+192.168.30.10 scada
+192.168.20.10 sim-rincage
+192.168.20.31 sync-vlan-20
+192.168.30.31 sync-vlan-30
+192.168.70.123 temps
+192.168.10.251 coeur-sii

@@ -2,6 +2,11 @@
 ansible_host: 192.168.10.12
 ansible_user: pi51
 services:
+- nom: dns
+  chemin: dns
+  classe: A
+  env: false
+  sauvegarde: []
 - nom: donnees-vlan-20
   chemin: donnees-vlan-20
   classe: B
@@ -33,6 +38,11 @@ services:
   sauvegarde: []
 - nom: sync-vlan-30
   chemin: agent-sync/sync-vlan-30
+  classe: A
+  env: false
+  sauvegarde: []
+- nom: temps
+  chemin: temps
   classe: A
   env: false
   sauvegarde: []

@@ -1,0 +1,15 @@
+# Généré par netbox/outils/generer.py depuis NetBox. Ne pas modifier à la main.
+name: dns
+services:
+  dns:
+    image: 192.168.70.20:5000/sii/dns:1.0.0
+    container_name: dns
+    restart: unless-stopped
+    volumes:
+    - ./hotes:/hotes:ro
+    networks:
+      vlan70:
+        ipv4_address: 192.168.70.53
+networks:
+  vlan70:
+    external: true

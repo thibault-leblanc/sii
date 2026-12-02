@@ -7,6 +7,7 @@
   creation_vlan.sh               réseaux Docker macvlan (idempotent)
   <chemin>/docker-compose.yml    un par service du cluster du nœud
   config_cluster.json            config de l'agent HA (membres d'un groupe VRRP)
+  <chemin>/<hotes_dns>          noms de la plateforme pour le résolveur local (service qui le demande)
 et à la racine :
   matrice_flux.md                qui parle à qui, et quels flux traversent le pare-feu
   topologie.html                 vue graphique (à ouvrir dans un navigateur)
@@ -23,7 +24,7 @@ from pathlib import Path
 
 from modele import (RACINE_REPO, charger, clusters_de, cluster_du_vrrp, console_utf8, ecrire_yaml, ip_principale,
                     ips_de, ips_publiees, membres, passerelle, ports_compacts, ports_explicites, reseaux_macvlan, est_ubuntu,
-                    valider, vid_de_reseau)
+                    slugifier, valider, vid_de_reseau)
 
 ENTETE = "# Généré par netbox/outils/generer.py depuis NetBox. Ne pas modifier à la main.\n"
 
@@ -85,6 +86,33 @@ def compose(m, snom):
     if ips:
         doc["networks"] = {r: {"external": True} for r in ips}
     return ecrire_yaml(doc, entete=ENTETE)
+
+
+def hotes_dns(m):
+    """Noms de la plateforme au format hosts, pour le résolveur local (lot D) : une ligne par adresse de NetBox.
+    Propriétaire à une seule adresse : son nom. À plusieurs : <nom>-vlan<n> (ou <nom>-<interface> hors VLAN) pour
+    chacune, et son nom seul sur l'adresse principale, sinon celle du VLAN10, sinon la première. VIP : nom du groupe."""
+    lignes = [ENTETE.strip()]
+
+    def ajouter(nom, adresses):  # adresses : [(suffixe, ip, principale)]
+        if len(adresses) == 1:
+            lignes.append(f"{adresses[0][1]} {nom}")
+            return
+        choix = next((a for a in adresses if a[2]), None) or next((a for a in adresses if a[0] == "vlan10"), adresses[0])
+        for a in adresses:
+            lignes.append(f"{a[1]} {nom}-{a[0]}" + (f" {nom}" if a is choix else ""))
+
+    for n, eq in sorted(m["equipements"].items()):
+        ajouter(n, [(f"vlan{i['vlan']}" if i.get("vlan") else slugifier(inom),
+                     str(ipaddress.ip_interface(i["ip"]).ip), bool(i.get("principale")))
+                    for inom, i in (eq.get("interfaces") or {}).items() if i.get("ip")])
+    for n, s in sorted(m.get("services", {}).items()):
+        adresses = [(r, str(ipaddress.ip_interface(a).ip), False) for r, a in sorted((s.get("ip") or {}).items())]
+        if adresses:
+            ajouter(n, adresses)
+    for gnom, g in sorted((m.get("vrrp") or {}).items()):
+        lignes.append(f"{ipaddress.ip_interface(g['vip']).ip} {gnom}")
+    return "\n".join(lignes) + "\n"
 
 
 def config_cluster(m, gnom):
@@ -361,10 +389,18 @@ def inventaire(m):
     fichiers = {}
     doc = {"all": {"children": {c: {"hosts": {n: None for n in membres(m, c) if n in noeuds}}
                                 for c in sorted(m.get("clusters") or {}) if any(n in noeuds for n in membres(m, c))}}}
+    variables = {}
     reg = services.get("registre")
     if reg and (reg.get("ports") or {}).get("http"):
         p = reg["ports"]["http"]
-        doc["all"]["vars"] = {"registre": f"{ipaddress.ip_interface(p['ip']).ip}:{ports_explicites(p['ports'])[0]}"}
+        variables["registre"] = f"{ipaddress.ip_interface(p['ip']).ip}:{ports_explicites(p['ports'])[0]}"
+    # Serveurs de temps des nœuds (lot D) : services qui exposent NTP (UDP 123), une ou plusieurs instances.
+    temps = sorted({str(ip.ip) for snom, s in services.items() for p in (s.get("ports") or {}).values()
+                    if p["proto"] == "udp" and 123 in ports_explicites(p["ports"]) for ip in ips_de(m, snom)})
+    if temps:
+        variables["serveurs_temps"] = temps
+    if variables:
+        doc["all"]["vars"] = variables
     fichiers["hosts.yml"] = ecrire_yaml(doc, entete=ENTETE)
     for n in noeuds:
         a_deployer = [(snom, s) for snom, s in sorted(services.items()) if n in membres(m, s["cluster"])]
@@ -449,6 +485,8 @@ def generer(m, sortie=None, machines=None, inventaire_dir=None):
             for dest, source in (s.get("amorcage") or {}).items():
                 fichiers[f"{n}.amorcage/{s['chemin']}/{dest}"] = lire_pour_deploiement(source)
                 amorcages.add(n)
+            if s.get("hotes_dns"):  # résolveur local : noms générés depuis NetBox (relus à chaud par le service)
+                fichiers[f"{n}/{s['chemin']}/{s['hotes_dns']}"] = hotes_dns(m)
     for gnom, g in (m.get("vrrp") or {}).items():
         for n in g["membres"]:
             fichiers[f"{n}/config_cluster.json"] = config_cluster(m, gnom)

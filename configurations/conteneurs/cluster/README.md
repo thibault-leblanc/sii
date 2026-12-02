@@ -4,6 +4,22 @@ Un conteneur par nœud du cluster `fonctionnel` (pi31, pi32). Il élit un **maî
 VLAN10 et fait tourner l'automate et le simulateur **sur le maître seulement**. Il pilote les conteneurs du nœud
 par le socket Docker (`network_mode: host`, `privileged`).
 
+## Qui fait quoi depuis le lot C
+
+L'agent reste **le seul mécanisme de haute disponibilité** : il détecte les pannes, porte la VIP, démarre et arrête
+les services, et bascule seul, sans Ansible ni pi51. Depuis le lot C, il ne fait plus que cela : le chargement
+d'images (`auto_loader.sh`, `~/images`) a été retiré en 1.1.0 au profit du registre et d'Ansible.
+
+| Besoin | Qui | Comment |
+|---|---|---|
+| Panne de service, de l'agent ou du nœud maître | Agent | Automatique (tableau « Comportement ») |
+| Bascule contrôlée (maintenance, redémarrage d'un nœud) | Administrateur, ou Ansible pendant un déploiement | `docker stop ha-cluster` sur le maître : l'agent arrête ses services, l'autre agent prend la main |
+| Nouvelle version d'un service HA ou de l'agent | Ansible (`deployer.yml`, depuis pi51) | Passif d'abord, puis bascule par l'agent (modop, §5) ; Ansible ne démarre jamais lui-même un service HA |
+| Choix du maître au démarrage, retour sur pi31 | Agent (priorités VRRP), administrateur pour le retour (`nopreempt`) | Voir ci-dessous |
+
+Ni pi51, ni le registre, ni les services de base (DNS, temps) ne sont nécessaires pour que la HA fonctionne :
+l'agent, ses services et leurs images sont déjà sur pi31 et pi32 (principe P6).
+
 ## Fichiers
 
 | Fichier | Rôle |

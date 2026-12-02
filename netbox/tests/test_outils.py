@@ -110,7 +110,8 @@ class TestGeneration(unittest.TestCase):
                 attendu = {
                     "id": 10, "link": "eth0", "dhcp4": False, "addresses": [ip],
                     "routes": [{"to": "default", "via": "192.168.10.1"}],  # route sur l'interface virtuelle (I2)
-                    "nameservers": {"addresses": ["1.1.1.1", "8.8.8.8"]}}
+                    # DNS local puis pare-feu (lot D, D3 ; avant : 1.1.1.1 et 8.8.8.8)
+                    "nameservers": {"addresses": ["192.168.70.53", "192.168.10.1"]}}
                 if n in ("pi31", "pi32"):
                     attendu["critical"] = True  # interface VRRP (lot V)
                 self.assertEqual(reseau["vlans"]["eth0.10"], attendu)
@@ -219,9 +220,11 @@ class TestGeneration(unittest.TestCase):
         self.assertTrue(all(l["from"] in ids and l["to"] in ids for l in donnees["liens"]))  # aucun lien orphelin
         rouges = [l for l in donnees["liens"] if l["couche"] == "flux" and l["color"] == "#dc2626"]
         # rsync x4 ; poste (côté WAN) : SSH x3, OPC-UA, IHM du SCADA, registre ; nœuds (VLAN10) vers le registre
-        # en VLAN70 x3 (D11 : un nœud n'est adressé qu'en VLAN10).
-        self.assertEqual(len(rouges), 13)
-        self.assertTrue({("poste-admin", "registre"), ("pi31", "registre"), ("pi32", "registre"), ("pi51", "registre")}
+        # en VLAN70 x3 (D11 : un nœud n'est adressé qu'en VLAN10) ; lot D : DNS UDP et TCP x4 (nœuds et poste),
+        # temps x3.
+        self.assertEqual(len(rouges), 24)
+        self.assertTrue({("poste-admin", "registre"), ("pi31", "registre"), ("pi32", "registre"), ("pi51", "registre"),
+                         ("pi31", "dns"), ("pi31", "temps")}
                         <= {(l["from"], l["to"]) for l in rouges})
 
     def test_matrice_de_flux(self):
@@ -236,6 +239,7 @@ class TestGeneration(unittest.TestCase):
         hosts = lire_yaml(self.f["inventaire/hosts.yml"])["all"]
         self.assertEqual(sorted(hosts["children"]["fonctionnel"]["hosts"]), ["pi31", "pi32"])
         self.assertEqual(hosts["vars"]["registre"], "192.168.70.20:5000")
+        self.assertEqual(hosts["vars"]["serveurs_temps"], ["192.168.70.123"])  # lot D : services exposant NTP
         pi51 = lire_yaml(self.f["inventaire/host_vars/pi51.yml"])
         self.assertEqual((pi51["ansible_host"], pi51["ansible_user"]), ("192.168.10.12", "pi51"))
         services = {s["nom"]: s for s in pi51["services"]}
@@ -249,6 +253,24 @@ class TestGeneration(unittest.TestCase):
         g = lire_yaml(self.f["inventaire/group_vars/fonctionnel.yml"])
         self.assertEqual([s["nom"] for s in g["services_ha"]], ["api-rincage", "sim-rincage"])
         self.assertEqual((g["agent_ha"]["nom"], g["vip"], g["maitre_nominal"]), ("ha-cluster", "192.168.10.251", "pi31"))
+
+    def test_hotes_dns(self):
+        # Résolveur local (lot D) : noms générés depuis NetBox, déposés pour le service qui les demande.
+        m = copy.deepcopy(self.m)
+        self.assertEqual(m["services"]["dns"]["hotes_dns"], "hotes/sii.hosts")
+        f = self.f
+        hotes = f["pi51/dns/hotes/sii.hosts"].splitlines()
+        for ligne in ("192.168.10.10 pi31", "192.168.70.20 registre", "192.168.70.53 dns", "192.168.70.123 temps",
+                      "192.168.10.251 coeur-sii",
+                      "192.168.20.20 api-rincage-vlan20 api-rincage",  # plusieurs adresses : nom seul sur la première
+                      "192.168.30.20 api-rincage-vlan30",
+                      "192.168.10.1 pare-feu-vlan10 pare-feu",  # sans adresse principale : celle du VLAN10
+                      "192.168.1.200 pare-feu-igc0"):  # hors VLAN : nom de l'interface
+            self.assertIn(ligne, hotes)
+        self.assertEqual(len({l.split()[0] for l in hotes[1:]}), len(hotes) - 1)  # une ligne par adresse
+        self.assertNotIn("pi31/dns/hotes/sii.hosts", f)  # seulement sur les nœuds du service
+        m["services"]["dns"]["hotes_dns"] = "../sii.hosts"
+        self.assertTrue(any("hotes_dns" in e for e in valider(m)[0]))
 
     def test_service_publie_sur_l_hote(self):
         # Sans IP macvlan, le service répond sur l'IP du nœud qui l'héberge (ex. registre sur 192.168.10.12:5000).
@@ -319,7 +341,7 @@ class TestDerive(unittest.TestCase):
         self.assertEqual(self.ecarts(), ["pi31 : conteneur test-opcua-srv présent mais absent du modèle"])
 
     def test_mauvaise_ip_et_mauvais_dossier(self):
-        ct = self.c["pi51"]["inspect"][0]
+        ct = next(c for c in self.c["pi51"]["inspect"] if c["Name"] == "/donnees-vlan-20")
         ct["NetworkSettings"]["Networks"]["vlan20"]["IPAMConfig"]["IPv4Address"] = "192.168.20.99"
         ct["Config"]["Labels"]["com.docker.compose.project.working_dir"] = "/home/pi51/donnees/serveur/donnees-vlan-20"
         e = self.ecarts()
