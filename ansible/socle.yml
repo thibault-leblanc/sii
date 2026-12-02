@@ -13,6 +13,7 @@
     - name: Docker installé (sinon configurations/machines/installation_docker.sh)
       ansible.builtin.command: docker --version
       changed_when: false
+      check_mode: false
 
     - name: Compte du nœud dans le groupe docker
       ansible.builtin.user:

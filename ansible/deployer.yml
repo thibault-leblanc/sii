@@ -52,7 +52,7 @@
       loop_control:
         label: "{{ item.dest }}"
 
-    - name: Secrets (.env) présents : jamais créés ni écrasés
+    - name: "Secrets (.env) présents : jamais créés ni écrasés"
       ansible.builtin.stat:
         path: "{{ home }}/{{ item.chemin }}/.env"
       loop: "{{ services | selectattr('env') }}"
