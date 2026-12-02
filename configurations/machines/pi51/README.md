@@ -21,7 +21,7 @@
 | `eth0.30` | 30 |  |  |
 | `eth0.40` | 40 |  |  |
 | `eth0.50` | 50 |  |  |
-| `eth0.70` | 70 | 192.168.70.12/24 |  |
+| `eth0.70` | 70 |  |  |
 
 ## Services
 
@@ -29,7 +29,7 @@
 |---|---|---|---|---|
 | `donnees-vlan-20` (infra) | `~/donnees-vlan-20` | 192.168.20.30 | Docker, toujours | `serveur-ftp:latest` |
 | `donnees-vlan-30` (infra) | `~/donnees-vlan-30` | 192.168.30.30 | Docker, toujours | `serveur-ftp:latest` |
-| `registre` (infra) | `~/registre` |  | Docker, toujours | `registry:3.1.2` |
+| `registre` (infra) | `~/registre` | 192.168.70.20 | Docker, toujours | `registry:3.1.2` |
 | `scada` (conduite) | `~/scada` | 192.168.30.10 | Docker, toujours | `scada-fuxa:1.3.3` |
 | `sync-vlan-20` (infra) | `~/agent-sync/sync-vlan-20` | 192.168.20.31 | Docker, toujours | `agent-sync:latest` |
 | `sync-vlan-30` (infra) | `~/agent-sync/sync-vlan-30` | 192.168.30.31 | Docker, toujours | `agent-sync:latest` |

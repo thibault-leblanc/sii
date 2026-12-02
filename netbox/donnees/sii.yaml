@@ -43,6 +43,7 @@ vlans:
     nom: VLAN70
     description: Réseau Infrastructure SII (NetBox, dépôt, registre, HA, Ansible, DNS, temps)
     prefixe: 192.168.70.0/24
+    plage_macvlan: 192.168.70.224/27
 roles:
   commutateur:
     nom: Commutateur
@@ -224,7 +225,6 @@ equipements:
       eth0.70:
         parent: eth0
         vlan: 70
-        ip: 192.168.70.10/24
     ports:
       ssh:
         proto: tcp
@@ -266,7 +266,6 @@ equipements:
       eth0.70:
         parent: eth0
         vlan: 70
-        ip: 192.168.70.11/24
     ports:
       ssh:
         proto: tcp
@@ -317,7 +316,6 @@ equipements:
       eth0.70:
         parent: eth0
         vlan: 70
-        ip: 192.168.70.12/24
     ports:
       ssh:
         proto: tcp
@@ -446,10 +444,10 @@ services:
     description: Registre d'images local (HTTP, sans authentification jusqu'à la GIA)
     source: configurations/conteneurs/registre
     chemin: registre
+    ip:
+      vlan70: 192.168.70.20/24
     compose:
       image: registry:3.1.2
-      ports:
-      - 192.168.70.12:5000:5000
       restart: unless-stopped
       service: registre
       volumes:
@@ -460,9 +458,11 @@ services:
         proto: tcp
         ports:
         - 5000
+        ip: 192.168.70.20/24
         clients:
         - pi31
         - pi32
+        - pi51
         - poste-admin
         description: API du registre (envoi depuis le poste, tirage par les nœuds)
   scada:

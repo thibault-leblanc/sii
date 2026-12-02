@@ -44,17 +44,6 @@ def netplan(m, noeud):
                 if gw:
                     conf["routes"] = [{"to": "default", "via": gw}]
                 conf["nameservers"] = {"addresses": list(m["dns"])}
-            elif gw and itf.get("vlan"):
-                # Routage par source : ce qui part de cette IP repart par la passerelle de son VLAN (table = n° de
-                # VLAN). Sinon la réponse sortirait par le VLAN10 et le pare-feu la rejetterait (routage asymétrique).
-                # Le réseau du VLAN figure aussi dans la table : les voisins se joignent en direct (sinon la réponse
-                # partait au pare-feu, qui la bloque ; constaté le 2026-12-02).
-                conf["routes"] = [{"to": str(ip.network), "scope": "link", "table": itf["vlan"]},
-                                  {"to": "default", "via": gw, "table": itf["vlan"]}]
-                # Avant la table du VLAN : les ponts Docker (172.16.0.0/12, plage par défaut) restent dans la table
-                # principale, sinon un accès du nœud à son propre service publié partait au pare-feu (2026-12-02).
-                conf["routing-policy"] = [{"from": str(ip.ip), "to": "172.16.0.0/12", "table": 254, "priority": 100},
-                                          {"from": str(ip.ip), "table": itf["vlan"], "priority": 200}]
         if inom in vrrp:
             conf["critical"] = True
         (vlans if itf.get("parent") else ethernets)[inom] = conf

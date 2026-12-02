@@ -5,7 +5,11 @@ services:
     image: registry:3.1.2
     container_name: registre
     restart: unless-stopped
-    ports:
-    - 192.168.70.12:5000:5000
     volumes:
     - ./data:/var/lib/registry
+    networks:
+      vlan70:
+        ipv4_address: 192.168.70.20
+networks:
+  vlan70:
+    external: true

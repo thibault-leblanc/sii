@@ -119,17 +119,11 @@ class TestGeneration(unittest.TestCase):
                 self.assertNotIn("critical", vlans["eth0.20"])
         self.assertNotIn("critical", lire_yaml(self.f["pi51/99-pi51-netplan.yaml"])["network"]["vlans"]["eth0.10"])
 
-    def test_netplan_routage_par_source(self):
-        # Interface à IP non principale : elle répond par sa propre passerelle (sinon réponse par le VLAN10, rejetée).
+    def test_netplan_sans_ip_secondaire(self):
+        # D11 : les nœuds ne sont adressés qu'en VLAN10 ; eth0.70 n'est que le parent des conteneurs (pas de routage
+        # par source, retiré le 2026-12-02).
         v = lire_yaml(self.f["pi51/99-pi51-netplan.yaml"])["network"]["vlans"]
-        self.assertEqual(v["eth0.70"]["routes"], [
-            {"to": "192.168.70.0/24", "scope": "link", "table": 70},  # voisins du VLAN : en direct, pas par le pare-feu
-            {"to": "default", "via": "192.168.70.1", "table": 70}])
-        self.assertEqual(v["eth0.70"]["routing-policy"], [
-            {"from": "192.168.70.12", "to": "172.16.0.0/12", "table": 254, "priority": 100},  # ponts Docker : table principale
-            {"from": "192.168.70.12", "table": 70, "priority": 200}])
-        self.assertNotIn("routing-policy", v["eth0.10"])
-        self.assertNotIn("routes", v["eth0.40"])  # sans IP : rien
+        self.assertEqual(v["eth0.70"], {"id": 70, "link": "eth0"})
 
     def test_compose_automate(self):
         doc = lire_yaml(self.f["pi31/api/rincage/docker-compose.yml"])
@@ -216,8 +210,11 @@ class TestGeneration(unittest.TestCase):
         self.assertTrue({"pi31", "vlan20", "api-rincage", "cluster:fonctionnel", "vrrp:coeur-sii"} <= ids)
         self.assertTrue(all(l["from"] in ids and l["to"] in ids for l in donnees["liens"]))  # aucun lien orphelin
         rouges = [l for l in donnees["liens"] if l["couche"] == "flux" and l["color"] == "#dc2626"]
-        self.assertEqual(len(rouges), 10)  # rsync x4, et le poste (côté WAN) : SSH x3, OPC-UA, IHM du SCADA, registre
-        self.assertIn(("poste-admin", "registre"), {(l["from"], l["to"]) for l in rouges})
+        # rsync x4 ; poste (côté WAN) : SSH x3, OPC-UA, IHM du SCADA, registre ; nœuds (VLAN10) vers le registre
+        # en VLAN70 x3 (D11 : un nœud n'est adressé qu'en VLAN10).
+        self.assertEqual(len(rouges), 13)
+        self.assertTrue({("poste-admin", "registre"), ("pi31", "registre"), ("pi32", "registre"), ("pi51", "registre")}
+                        <= {(l["from"], l["to"]) for l in rouges})
 
     def test_matrice_de_flux(self):
         lignes = {(l["client"], l["service"]): l for l in flux(self.m)}
@@ -244,6 +241,8 @@ class TestGeneration(unittest.TestCase):
         s = lire_yaml(generer(m)["pi51/essai-hote/docker-compose.yml"])["services"]["essai-hote"]
         self.assertEqual(s["ports"], ["192.168.10.12:5000:5000"])
         self.assertNotIn("networks", s)
+        for n, ip in (("pi31", "192.168.70.10/24"), ("pi51", "192.168.70.12/24")):  # IP secondaires posées par le test
+            m["equipements"][n]["interfaces"]["eth0.70"]["ip"] = ip
         m["services"]["essai-hote"]["compose"]["ports"] = ["192.168.70.12:5000:5000"]  # écoute sur une autre IP du nœud
         lignes = {(l["client"], l["service"]): l for l in flux(m)}
         self.assertEqual((lignes[("pi31", "essai-hote/http")]["source"], lignes[("pi31", "essai-hote/http")]["destination"],

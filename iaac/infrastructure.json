@@ -57,7 +57,8 @@
       "id": 70,
       "description": "Réseau Infrastructure SII (NetBox, dépôt, registre, HA, Ansible, DNS, temps)",
       "sous_reseau": "192.168.70.0/24",
-      "passerelle": "192.168.70.1"
+      "passerelle": "192.168.70.1",
+      "plage_macvlan": "192.168.70.224/27"
     }
   },
   "clusters": {
@@ -318,8 +319,8 @@
           "type": "virtuelle",
           "mode": "access",
           "vlan_id": "VLAN70",
-          "ip": "192.168.70.10/24",
-          "parent": "eth0"
+          "parent": "eth0",
+          "ip": "192.168.70.10/24"
         }
       },
       "ports": {
@@ -392,8 +393,8 @@
           "type": "virtuelle",
           "mode": "access",
           "vlan_id": "VLAN70",
-          "ip": "192.168.70.11/24",
-          "parent": "eth0"
+          "parent": "eth0",
+          "ip": "192.168.70.11/24"
         }
       },
       "ports": {
@@ -484,8 +485,8 @@
           "type": "virtuelle",
           "mode": "access",
           "vlan_id": "VLAN70",
-          "ip": "192.168.70.12/24",
-          "parent": "eth0"
+          "parent": "eth0",
+          "ip": "192.168.70.12/24"
         }
       },
       "ports": {
@@ -704,15 +705,24 @@
       "haute_disponibilite": false,
       "depot_source": "https://github.com/thibault-leblanc/sii/tree/main/configurations/conteneurs/registre",
       "chemin_deploiement": "registre",
+      "interfaces": {
+        "vlan70": {
+          "type": "macvlan",
+          "vlan_id": "VLAN70",
+          "ip_statique": "192.168.70.20"
+        }
+      },
       "ports": {
         "http": {
           "proto": "tcp",
           "ports": [
             5000
           ],
+          "ip": "192.168.70.20/24",
           "clients": [
             "pi31",
             "pi32",
+            "pi51",
             "poste-admin"
           ],
           "description": "API du registre (envoi depuis le poste, tirage par les nœuds)"
@@ -720,9 +730,6 @@
       },
       "compose": {
         "image": "registry:3.1.2",
-        "ports": [
-          "192.168.70.12:5000:5000"
-        ],
         "restart": "unless-stopped",
         "service": "registre",
         "volumes": [
@@ -980,27 +987,36 @@
     },
     {
       "client": "pi31",
-      "source": "192.168.70.10",
+      "source": "192.168.10.10",
       "service": "registre/http",
-      "destination": "192.168.70.12",
+      "destination": "192.168.70.20",
       "proto": "tcp",
       "ports": "5000",
-      "pare_feu": "non"
+      "pare_feu": "oui"
     },
     {
       "client": "pi32",
-      "source": "192.168.70.11",
+      "source": "192.168.10.11",
       "service": "registre/http",
-      "destination": "192.168.70.12",
+      "destination": "192.168.70.20",
       "proto": "tcp",
       "ports": "5000",
-      "pare_feu": "non"
+      "pare_feu": "oui"
+    },
+    {
+      "client": "pi51",
+      "source": "192.168.10.12",
+      "service": "registre/http",
+      "destination": "192.168.70.20",
+      "proto": "tcp",
+      "ports": "5000",
+      "pare_feu": "oui"
     },
     {
       "client": "poste-admin",
       "source": "192.168.1.26",
       "service": "registre/http",
-      "destination": "192.168.70.12",
+      "destination": "192.168.70.20",
       "proto": "tcp",
       "ports": "5000",
       "pare_feu": "oui"

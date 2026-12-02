@@ -15,3 +15,6 @@ docker network inspect vlan40 >/dev/null 2>&1 || docker network create -d macvla
 docker network inspect vlan50 >/dev/null 2>&1 || docker network create -d macvlan \
   -o parent=eth0.50 --subnet=192.168.50.0/24 --gateway=192.168.50.1 \
   --ip-range=192.168.50.16/28 vlan50
+docker network inspect vlan70 >/dev/null 2>&1 || docker network create -d macvlan \
+  -o parent=eth0.70 --subnet=192.168.70.0/24 --gateway=192.168.70.1 \
+  --ip-range=192.168.70.224/27 vlan70

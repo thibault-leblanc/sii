@@ -19,7 +19,8 @@ Règles d'un script de migration :
 | `2026-12-01_vlan30_sur_trunk.py` | Passerelle VLAN30 sur `igc2.30`, `igc3` libre, `port7` porte aussi le 30 ; `port2` redéclaré (accès VLAN10, secours du poste) (lot R phase 2). |
 | `2026-12-01_vlan20_etiquete.py` | Trunk `igc2` / `port7` entièrement étiqueté (20 à 70), passerelle `.20.1` sur `igc2.20`, `port8` libre (lot R phase 3). |
 | `2026-12-01_pi_zones.py` | Raccordement des Pi : `eth0.70` sur pi31, pi32, pi51 (.70.10 à .12, sans passerelle), `eth0.40` et `eth0.50` sur pi51 (macvlan) ; ports 3 à 5 du commutateur (lot R phase 4). |
-| `2026-12-02_registre_vlan70.py` | Registre publié sur `192.168.70.12:5000` (lot B, étape préalable). |
+| `2026-12-02_registre_vlan70.py` | Registre publié sur `192.168.70.12:5000` (premier essai, remplacé par la suivante). |
+| `2026-12-02_registre_conteneur.py` | D11 : registre dans son conteneur en `192.168.70.20` (macvlan `vlan70`), plage macvlan `.224/27` du VLAN70, adresses `.70.1X` retirées des nœuds. |
 
 Les changements ponctuels (une description, une IP) peuvent se faire dans l'interface de NetBox, suivis de
 `synchro.py`.
