@@ -32,3 +32,22 @@ de l'automate et calcule la physique chaque seconde.
 
 Le procédé complet (simulateur + logique de l'automate, 4 h simulées) est testé dans `tests/test_procede.py`.
 Service HA (`restart: "no"`), démarré par l'agent HA sur le maître seulement.
+
+## Fiche de brique
+
+- Rôle : simuler la partie opérative du rinçage (cuve, pompe, vanne, tambour, convoyeurs) pour l'automate.
+- Niveau ISA-95 / zone : niveau 0 (procédé) / VLAN20 (terrain).
+- Classe de déploiement : C (haute disponibilité, avec l'automate).
+- Service NetBox / cluster : `sim-rincage` / `fonctionnel` (pi31 maître nominal, pi32).
+- Image et origine : `sii/sim-rincage`, construite depuis ce dossier sur `python:3.11.18-slim-trixie` ; code du
+  dépôt (licence non précisée), `pymodbus` 3.4.0 (BSD).
+- Flux entrants et sortants : Modbus tcp/502 depuis l'automate, déclaré dans NetBox (et depuis le SCADA, E2).
+- Données produites et consommées : carte Modbus ci-dessus ; aucune donnée fichier.
+- Données persistantes, sauvegarde, restauration : aucune ; l'état repart de `config_simu.json` à chaque démarrage
+  (bascule = redémarrage à froid du procédé).
+- Dépendances, et comportement si elles manquent : aucune ; sans automate, les sorties restent à leur dernier état.
+- Santé : sonde de l'agent HA ; `ConnexionSimuOk` vrai dans FUXA.
+- Test avant publication / contrôle après déploiement : `tests/test_procede.py` ; `verifier_chaine_scada.py
+  --marche` (bobines lues en Modbus direct).
+- Retour arrière : version précédente dans NetBox (migration), puis `ansible-playbook deployer.yml`.
+- Écarts à l'architecture de référence : accès direct du SCADA (E2) ; `pymodbus` 3.4.0 à migrer avant la v4.

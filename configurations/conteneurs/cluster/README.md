@@ -69,3 +69,21 @@ Puis la version dans NetBox (migration), `synchro.py`, commit, `git push platefo
 
 Tester sans les Pi : construire l'image en local et lancer les scripts avec un faux `docker` (voir les scénarios
 du journal, 2026-11-22 et 2026-11-23).
+
+## Fiche de brique
+
+- Rôle : haute disponibilité du cluster fonctionnel (VRRP, VIP `192.168.10.251`, démarrage et arrêt des services HA).
+- Niveau ISA-95 / zone : transverse (socle) / VLAN10, réseau de l'hôte.
+- Classe de déploiement : C (procédure HA, mais l'agent tourne sur les deux nœuds : `up -d`).
+- Service NetBox / cluster : `ha-cluster` / `fonctionnel` ; groupe VRRP `coeur-sii` (priorités pi31 100, pi32 90).
+- Image et origine : `sii/agent-ha`, construite depuis ce dossier sur `alpine:3.24.4` (keepalived 2.3.4, GPL).
+- Flux entrants et sortants : VRRP (protocole 112) entre pi31 et pi32 sur le VLAN10 ; socket Docker local.
+- Données produites et consommées : `config_cluster.json` (généré depuis NetBox) ; journal du conteneur.
+- Données persistantes, sauvegarde, restauration : aucune.
+- Dépendances, et comportement si elles manquent : Docker du nœud ; agent arrêté, ses services sont arrêtés
+  (1.1.1) et l'autre nœud prend la main.
+- Santé : `docker logs ha-cluster` (état MASTER ou BACKUP), une seule VIP sur le cluster.
+- Test avant publication / contrôle après déploiement : `test_arret.sh` ; bascule dans les deux sens, une seule
+  VIP, `derive.py` 0 écart.
+- Retour arrière : version précédente dans NetBox (migration `--retour`), puis `ansible-playbook deployer.yml`.
+- Écarts à l'architecture de référence : bascule à froid (E8) ; pas de témoin tiers (lot H).

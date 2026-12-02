@@ -52,3 +52,24 @@ Service HA (`restart: "no"`) : démarré par l'agent HA sur le maître seulement
 reconstruire l'image (`sh configurations/construire_images.sh api-rincage`) et la déployer (`netbox/README.md`).
 Écarts connus avec la spécification : défaut en mode manuel (P2), acquittement sur niveau et non sur front (P3),
 état de cycle non exposé (P4) — voir l'audit.
+
+## Fiche de brique
+
+- Rôle : automate logiciel du procédé de rinçage (logique de conduite, passerelle Modbus vers OPC-UA).
+- Niveau ISA-95 / zone : niveau 1 (contrôle) / VLAN20 (terrain) et VLAN30 (supervision).
+- Classe de déploiement : C (haute disponibilité).
+- Service NetBox / cluster : `api-rincage` / `fonctionnel` (pi31 maître nominal, pi32).
+- Image et origine : `sii/api-rincage`, construite depuis ce dossier sur `python:3.11.18-slim-trixie` ; code du
+  dépôt (licence non précisée), `pymodbus` (BSD) et `asyncua` (LGPL).
+- Flux entrants et sortants : déclarés dans NetBox (OPC-UA tcp/4840 depuis le SCADA et le poste ; Modbus tcp/502
+  vers le simulateur).
+- Données produites et consommées : variables OPC-UA (tableau ci-dessus) ; entrées-sorties Modbus du simulateur.
+- Données persistantes, sauvegarde, restauration : aucune (`config_api.json` vient du dépôt).
+- Dépendances, et comportement si elles manquent : simulateur absent, `ConnexionSimuOk` faux et sorties coupées
+  (repli de sécurité) ; SCADA absent, le procédé continue avec les derniers ordres.
+- Santé : sonde de l'agent HA (conteneur en marche) ; `ConnexionSimuOk` et `TempsCycleReelMs` dans FUXA.
+- Test avant publication / contrôle après déploiement : `tests/test_procede.py` ; `verifier_chaine_scada.py
+  --marche`, `derive.py` 0 écart.
+- Retour arrière : version précédente dans NetBox (migration), puis `ansible-playbook deployer.yml`.
+- Écarts à l'architecture de référence : OPC-UA sans sécurité (E7) ; bascule à froid (E8) ; écarts fonctionnels P2
+  à P4 (audit).

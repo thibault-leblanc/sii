@@ -7,7 +7,7 @@
 | Public | agents Claude Code (VS Code, poste d'administration) et administrateur |
 | Règles permanentes | `CLAUDE.md` à la racine : elles priment sur ce document |
 | Cible | `documentation/architecture_reference.md` |
-| Statut | lots 0, S, A, R, V et B faits (2026-12-02) ; prochain : lot C (journal d'exploitation) |
+| Statut | lots 0, S, A, R, V, B et C faits (2026-12-02) ; prochain : lot D (journal d'exploitation) |
 
 ## 1. Objectif et architecture cible
 
@@ -226,7 +226,7 @@ fonctionnel (agent par cluster, généré depuis NetBox, sans nœud central) ; t
 **Fait le 2026-12-02** (journal) : recette conforme. Les anciennes images (`*:latest`, chargées par `.tar`) restent
 sur les nœuds ; leur suppression attend l'accord de l'administrateur.
 
-Le chargeur `auto_loader.sh` et le dépôt `~/images` ne sont retirés qu'après la recette du lot C.
+Le chargeur `auto_loader.sh` et le dépôt `~/images` ne sont retirés qu'après la recette du lot C (fait le 2026-12-02).
 
 ## Lot C : dépôt local et Ansible
 
@@ -250,6 +250,13 @@ Le chargeur `auto_loader.sh` et le dépôt `~/images` ne sont retirés qu'après
 commande, sans doublon d'IP ; arrêt propre si le passif échoue (à tester avec un tag inexistant).
 
 **Retour arrière** : `publier.sh` reste utilisable tant que la recette n'est pas acquise.
+
+**Fait le 2026-12-02** (journal) : recettes acquises (socle sans changement au second passage ; agent HA 1.1.1
+déployé en une commande, sans doublon d'IP ; arrêt sur tag inexistant avant toute action). Élévation `sudo` :
+fichier secret sur pi51 (décision de l'administrateur). Défauts trouvés et corrigés en route : essai à blanc de
+Compose aveugle à `insecure-registries` ; arrêt de l'agent HA qui laissait les services en marche (agent 1.1.1).
+Recette « nouvelle version de l'automate » faite avec l'agent HA (seul changement réel disponible). Chargeur et
+`~/images` retirés. Écarts relevés : E15 (versions hétérogènes), E16 (Ansible et dépôt sur l'hôte pi51).
 
 ## Lot D : services de base locaux
 
