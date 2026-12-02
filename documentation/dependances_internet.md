@@ -9,7 +9,7 @@ quand elle est remplacée. Relevé initial : lot 0, 2026-11-26 (configuration de
 | Heure : `ntp.ubuntu.com` en NTS (chrony, pools 1 à 4 et bootstrap) | pi31, pi32, pi51 | Exécution | Direct | chrony sur pi51 (lot D) | En place |
 | Paquets Ubuntu (`archive`, `security.ubuntu.com`) | pi31, pi32, pi51 | Installation | Direct | Passage par le sas, miroir si besoin (lot D) | En place |
 | Paquets Docker (`download.docker.com`) | pi31, pi32, pi51 | Installation | Direct | Idem (lot D) | En place |
-| Images de base Docker Hub (`python:3.11-slim`, `alpine`, `frangoteam/fuxa`) | Sas | Construction | Sas | Registre local (lots A, B) | En place |
+| Images de base Docker Hub (`python:3.11.18-slim-trixie`, `alpine:3.24.4`, `frangoteam/fuxa:1.3.3`, `registry:3.1.2`) | Sas | Construction | Sas | Copies dans le registre (`base/...`) et archive hors git (lot B, 2026-12-02) ; build hors ligne au lot F | Copié |
 | pip (`requirements.txt` de l'automate et du simulateur) | Sas | Construction | Sas | À décider | En place |
 | apk (agent HA, serveur FTP, agent de synchro) | Sas | Construction | Sas | À décider | En place |
 | apt dans l'image Python (`gcc`, `libffi-dev`, `libssl-dev`) | Sas | Construction | Sas | À décider | En place |

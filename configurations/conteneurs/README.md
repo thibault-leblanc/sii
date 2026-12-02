@@ -16,4 +16,4 @@ Un dossier par image : code, `Dockerfile` (versions figées), `.dockerignore`, c
 Les premiers prototypes (cuve chauffée, serveur OPC-UA de test) ont été retirés du dépôt le 2026-11-24 : archive
 locale `D:\Documents\Cyber\archives_plateforme\`, et historique git.
 
-Construction : `sh configurations/construire_images.sh [nom]` (arm64, `.tar` dans `configurations/images/`).
+Construction : `sh configurations/construire_images.sh [nom]` (arm64, poussée dans le registre `192.168.70.20:5000/sii/`, versions figées).

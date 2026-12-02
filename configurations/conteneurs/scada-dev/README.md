@@ -5,7 +5,7 @@ pas le SCADA de la plateforme** : celui-ci est [`../scada/`](../scada/README.md)
 
 | Fichier | Contenu |
 |---|---|
-| `Dockerfile` | FUXA (image `latest`, non figée) + pilotes OPC-UA et Modbus. |
+| `Dockerfile` | FUXA 1.3.3 (figée, comme le SCADA en service) + pilotes OPC-UA et Modbus. |
 | `docker-compose.yml` | Conteneur `scada-dev`, port 1881 du poste, données dans `fuxa_appdata/`. |
 | `fuxa_appdata/` | Données d'exécution de l'instance (projet, alarmes, utilisateurs…), voir son README. |
 | `projet.json`, `vue.json` | Anciens exports de projet et de vue (« Distribution parallèle »), historiques. |

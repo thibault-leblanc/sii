@@ -18,16 +18,23 @@ Ce dossier contient le code et les Dockerfile des images, les configurations des
 ## Construire les images
 
 Les Pi sont en arm64 ; les images sont construites sur le poste d'administration (Docker Desktop, `buildx` avec
-émulation arm64) puis exportées en `.tar` dans `configurations/images/` (hors git) :
+émulation arm64) et poussées dans le registre local sous un nom versionné, `192.168.70.20:5000/sii/<nom>:<version>`
+(lot B). Une version publiée n'est jamais réécrite : le script refuse ; changer une image = augmenter sa version
+dans le script, puis dans NetBox (migration).
 
 ```sh
 sh configurations/construire_images.sh              # toutes
 sh configurations/construire_images.sh agent-ha     # une seule
+sh configurations/construire_images.sh --bases      # images de base et tierces copiées dans le registre (base/...)
 ```
+
+Les images de base sont aussi archivées hors git (`D:\Documents\Cyberrchives_plateforme\images-base\`) pour
+reconstruire pi51 sans internet. Les anciens `.tar` de `configurations/images/` ne servent plus qu'au chargeur de
+l'agent HA, retiré au lot C.
 
 Les versions des images de base et des dépendances sont figées (audit R2, R4). Chaque dossier a un
 `.dockerignore` : les anciennes images `.tar` ne doivent jamais entrer dans une image.
-Déploiement d'une image : voir `netbox/README.md` (dépôt dans `~/images` des nœuds, chargement par l'agent HA).
+Déploiement d'une image : nom versionné dans NetBox, puis `docker compose pull` et `up -d` (ou procédure HA du modop, §5).
 
 ## Essais et archives
 
