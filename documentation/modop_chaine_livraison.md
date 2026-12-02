@@ -156,7 +156,8 @@ inchangée. **Retour arrière** : retirer le réglage par migration.
 **Fait le 2026-12-01** : `critical: true` généré pour l'interface de chaque groupe VRRP (networkd
 `KeepConfiguration=true`), sans nouveau champ NetBox ; essais sur pi32 (témoin conservé par `networkctl
 reconfigure`, `reload` et lors de la transition) ; actif sur pi32, installé sur pi31 sans application (effectif au
-prochain démarrage ou à une application de netplan). Méthode corrigée : `netplan try --config-file`.
+prochain démarrage ou à une application de netplan). Méthode corrigée : `netplan try --config-file`. Actif sur
+pi31 depuis son redémarrage du 2026-12-02 (E15).
 
 ## Lot H : performances et robustesse de la HA
 

@@ -176,7 +176,7 @@ docker ps
 Netplan : toujours `netplan try --config-file` (installer le fichier avant `netplan try` le laisse en place après un
 retour arrière) ; à la confirmation, netplan en dépose une copie horodatée dans `/etc/netplan` : la remplacer par le
 fichier au nom habituel (deuxième ligne). Jamais sur le nœud qui porte la VIP tant que son interface VRRP n'est pas
-`critical` (lot V : actif sur pi32, sur pi31 au prochain démarrage).
+`critical` (lot V : actif sur pi31 et pi32 depuis le 2026-12-02).
 
 Si `derive.py` montrait un service lancé depuis un autre dossier, faire d'abord `docker compose down` dans l'ancien
 dossier : sinon le nom du conteneur est déjà pris.

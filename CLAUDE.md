@@ -67,6 +67,6 @@ d'administration si c'est simple ; 3. accès direct depuis la plateforme, **seul
   - pfSense filtre à l'**entrée** : le trafic du poste d'administration est réglé sur l'onglet WAN ;
   - redémarrer l'agent HA d'un nœud arrête ses services (voulu) ; ne jamais `restart` Docker sur un nœud actif.
   - `netplan apply` ou `netplan try` retire les adresses posées hors netplan (`systemd-networkd`), sauf sur une
-    interface `critical` (générée pour l'interface VRRP, lot V : active sur pi32, sur pi31 au prochain démarrage) :
-    d'ici là, jamais sur pi31 maître. Essayer un netplan par `netplan try --config-file` (sinon le retour arrière
+    interface `critical` (générée pour l'interface VRRP, lot V : active sur pi31 et pi32 depuis le 2026-12-02).
+    Essayer un netplan par `netplan try --config-file` (sinon le retour arrière
     garde le nouveau fichier), puis un seul fichier au nom habituel dans `/etc/netplan`.
