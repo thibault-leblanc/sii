@@ -28,7 +28,7 @@ sh configurations/construire_images.sh agent-ha     # une seule
 sh configurations/construire_images.sh --bases      # images de base et tierces copiées dans le registre (base/...)
 ```
 
-Les images de base sont aussi archivées hors git (`D:\Documents\Cyberrchives_plateforme\images-base\`) pour
+Les images de base sont aussi archivées hors git (`D:\Documents\Cyber\archives_plateforme\images-base\`) pour
 reconstruire pi51 sans internet. Les anciens `.tar` de `configurations/images/` ne servent plus qu'au chargeur de
 l'agent HA, retiré au lot C.
 
