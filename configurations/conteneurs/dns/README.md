@@ -25,7 +25,10 @@ nom seul va à l'adresse principale (sinon celle du VLAN10, sinon la première).
 - Données produites et consommées : `hotes/sii.hosts`, généré depuis NetBox.
 - Données persistantes, sauvegarde, restauration : aucune.
 - Dépendances, et comportement si elles manquent : pare-feu injoignable, seuls les noms de la plateforme répondent.
-  Service arrêté : les nœuds ne résolvent plus les noms, le procédé n'est pas touché (il n'utilise que des adresses).
+  Service arrêté : les nœuds passent au secours `192.168.10.1` (pare-feu) pour les noms d'internet, sans les noms
+  de la plateforme ; le procédé n'est pas touché (il n'utilise que des adresses). Au retour du service,
+  `systemd-resolved` reste sur le secours tant qu'il répond : `sudo systemctl restart systemd-resolved`, ou renvoi
+  de `sii.internal` vers `.70.53` dans pfSense (modop, lot D, O10).
 - Santé : `nslookup registre.sii.internal 192.168.70.53` ; sonde Docker `healthy`.
 - Test avant publication / contrôle après déploiement : essai sur le poste (noms courts et complets, recherche
   inverse, nom inconnu, relecture à chaud d'un fichier remplacé) ; après déploiement, résolution depuis chaque nœud,

@@ -7,7 +7,7 @@
 | Public | agents Claude Code (VS Code, poste d'administration) et administrateur |
 | Règles permanentes | `CLAUDE.md` à la racine : elles priment sur ce document |
 | Cible | `documentation/architecture_reference.md` |
-| Statut | lots 0, S, A, R, V, B et C faits (2026-12-02) ; lot D préparé, en attente d'accord (journal d'exploitation) |
+| Statut | lots 0, S, A, R, V, B et C faits (2026-12-02) ; lot D en cours : D1 à D3 faits (2026-12-02), D4 à D6 à décider (journal d'exploitation) |
 
 ## 1. Objectif et architecture cible
 
@@ -268,12 +268,28 @@ multi-nœuds ; schémas réels (Physique, Logique) mis à jour à chaque étape.
 
 | Étape | Contenu | État au 2026-12-02 | Accord nécessaire |
 |---|---|---|---|
-| D1. DNS | Conteneur `dns` en `192.168.70.53` (dnsmasq) : noms de la plateforme générés depuis NetBox (`sii.internal`), autres noms relayés au résolveur du pare-feu (`.70.1`) | **Préparé** : image `sii/dns:1.0.0` essayée et publiée ; migration `2026-12-02_services_base.py` écrite, **non appliquée** | Migration et déploiement ; règles pfSense |
-| D2. Temps | Conteneur `temps` en `192.168.70.123` (chrony sans réglage de l'horloge de l'hôte) : source le pare-feu, strate 10 sans source | **Préparé** (même migration ; image `sii/temps:1.0.0`) | Idem |
-| D3. Clients | Nœuds : résolveurs `192.168.70.53` puis `192.168.10.1` en secours (`dns` dans NetBox, netplan par `netplan try`, nœud passif d'abord) ; chrony : source `192.168.70.123` (`socle.yml`), sources Ubuntu retirées | À faire après D1 et D2 | netplan, `sudo`, suppression de fichiers |
+| D1. DNS | Conteneur `dns` en `192.168.70.53` (dnsmasq) : noms de la plateforme générés depuis NetBox (`sii.internal`), autres noms relayés au résolveur du pare-feu (`.70.1`) | **Déployé** le 2026-12-02 (migration `2026-12-02_services_base.py`, image `sii/dns:1.0.0`) | Donné le 2026-12-02 (23:00 UTC) |
+| D2. Temps | Conteneur `temps` en `192.168.70.123` (chrony sans réglage de l'horloge de l'hôte) : source le pare-feu, strate 10 sans source | **Déployé** le 2026-12-02 (même migration ; image `sii/temps:1.0.0`) | Idem |
+| D3. Clients | Nœuds : résolveurs `192.168.70.53` puis `192.168.10.1` en secours (`dns` dans NetBox, netplan par `netplan try`, nœud passif d'abord) ; chrony : source `192.168.70.123` (`socle.yml`), sources Ubuntu retirées | **Fait** le 2026-12-02 : migration `2026-12-02_resolveurs_locaux.py`, netplan des trois nœuds, `socle.yml` (fichier Ubuntu renommé, pas supprimé) | Donné le 2026-12-02 (23:00 UTC) |
 | D4. Sauvegardes | Registre, SCADA, FTP, dépôt git de pi51, export NetBox : copie hors de pi51, restauration essayée | À décider : destination (poste, pi31 ou pi32, support dédié), fréquence | Décision d'architecture |
 | D5. Paquets | Tous les paquets d'une réinstallation disponibles sans internet : conteneur `paquets` en VLAN70 (dépôt apt statique alimenté par le sas), ou copie depuis les caches (fait pour E15) | À décider : contenu et forme | Décision d'architecture |
 | D6. Ansible et dépôt (E16) | Ansible (`.70.50`) et dépôt git (`.70.40`) en conteneurs du VLAN70, hors de l'hôte pi51 | Proposé | Décision d'architecture (recoupe le lot E) |
+
+**Points ouverts** (administrateur, 2026-12-02 vers 23:00 UTC : « on les fera ensuite ») :
+
+| # | Point | Décision attendue |
+|---|---|---|
+| O1 | D4, sauvegardes hors de pi51 | Destination (poste, pi31 ou pi32, support dédié) et fréquence |
+| O2 | D5, paquets d'une réinstallation | Dépôt `paquets` en conteneur ou copie des caches ; contenu |
+| O3 | D6, Ansible et dépôt git en conteneurs (E16) | Oui ou non, et lien avec le lot E |
+| O4 | Domaine `sii.internal` (réservé à l'usage privé) | Le garder ou en choisir un autre |
+| O5 | Paquets copiés dans `~/maj-e15` (pi31, pi32, pi51) | Suppression |
+| O6 | ~82 paquets Ubuntu non alignés par nœud (E15 hors Docker et noyau) | Avec D5 |
+| O7 | `50-cloud-init.yaml` résiduel sur pi32 et pi51 (surchargé, sans effet) | Suppression |
+| O8 | Alimentation de pi51 (sous-tension du 2026-12-02) | Vérification par l'administrateur |
+| O9 | Source de temps sans internet (horloge RTC de pi51, GPS) | Avant le lot F |
+| O10 | Renvoi du domaine `sii.internal` vers `192.168.70.53` dans le résolveur de pfSense (Domain Overrides) : après une panne de `dns`, `systemd-resolved` reste sur le secours `192.168.10.1`, qui ignore les noms de la plateforme | Administrateur (pfSense) |
+| O11 | Règles pfSense du lot D à resserrer : règles NTP en TCP inutiles (NTP est en UDP) ; règles UDP sur tous les ports au lieu de 53 et 123 | Administrateur (pfSense) |
 
 Le lien `vers_iaac.py` → GitHub est reporté au lot E (pas d'interface web sur le dépôt nu). Les images tierces sont
 déjà dans le registre (lot B).
@@ -298,6 +314,12 @@ sur le procédé ; `derive.py` 0 écart ; chaîne SCADA validée.
 
 **Recette D3** : résolution et heure des nœuds par les services locaux (`resolvectl`, `chronyc sources`), VIP
 conservée pendant `netplan try` (lot V) ; arrêt de `dns` : les nœuds passent au secours.
+
+**Fait le 2026-12-02** (journal) : recettes D1, D2, D3 acquises. Netplan appliqués par installation du fichier
+(ancien gardé dans `/root/…avant-d3`) puis `netplan try` dans une session `ssh -tt`, confirmé par `SIGUSR1`
+après contrôle depuis une autre session ; pi32, pi51, puis pi31 maître (VIP conservée). Constat : après une
+panne de `dns`, `systemd-resolved` reste sur le secours (O10) ; `systemctl restart systemd-resolved` remet le
+DNS local.
 
 **Retour arrière** : D1 et D2, `2026-12-02_services_base.py --retour` puis `docker compose down` dans `~/dns` et
 `~/temps` ; D3, `dns` remis à `1.1.1.1`, `8.8.8.8` dans NetBox et sources Ubuntu rétablies.

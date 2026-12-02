@@ -5,8 +5,8 @@ quand elle est remplacée. Relevé initial : lot 0, 2026-11-26 (configuration de
 
 | Dépendance | Nœud | Usage | Voie | Remplacement prévu | Statut |
 |---|---|---|---|---|---|
-| DNS `1.1.1.1`, `8.8.8.8` (netplan, `eth0.10`) | pi31, pi32, pi51 | Exécution | Direct | Résolveur local `dns` (`.70.53`, lot D, préparé) ; les noms d'internet restent relayés au résolveur du pare-feu, qui dépend d'internet | En place |
-| Heure : `ntp.ubuntu.com` en NTS (chrony, pools 1 à 4 et bootstrap) | pi31, pi32, pi51 | Exécution | Direct | Serveur local `temps` (`.70.123`, lot D, préparé), source le pare-feu (qui dépend d'internet) ; source sans internet à décider | En place |
+| DNS des nœuds (avant : `1.1.1.1`, `8.8.8.8` en direct) | pi31, pi32, pi51 | Exécution | Par le pare-feu | Résolveur local `dns` (`.70.53`, lot D) ; noms d'internet relayés au résolveur du pare-feu, qui dépend d'internet | **Remplacé** le 2026-12-02 (plus d'accès direct) |
+| Heure des nœuds (avant : `ntp.ubuntu.com` en NTS, direct) | pi31, pi32, pi51 | Exécution | Par le pare-feu | Serveur local `temps` (`.70.123`, lot D), source le pare-feu (qui dépend d'internet) ; source sans internet à décider (O9) | **Remplacé** le 2026-12-02 (plus d'accès direct) |
 | Paquets Ubuntu (`archive`, `security.ubuntu.com`) | pi31, pi32, pi51 | Installation | Direct | Passage par le sas, miroir si besoin (lot D) | En place |
 | Paquets Docker (`download.docker.com`) | pi31, pi32, pi51 | Installation | Direct | Idem (lot D, étape D5) ; mise à jour du 2026-12-02 (E15) faite sans internet, par copie des caches apt des nœuds | En place |
 | Images de base Docker Hub (`python:3.11.18-slim-trixie`, `alpine:3.24.4`, `frangoteam/fuxa:1.3.3`, `registry:3.1.2`) | Sas | Construction | Sas | Copies dans le registre (`base/...`) et archive hors git (lot B, 2026-12-02) ; build hors ligne au lot F | Copié |
