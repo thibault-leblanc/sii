@@ -1,0 +1,50 @@
+# Socle des nœuds : Docker présent, registre local déclaré, mises à jour automatiques désactivées, réseaux macvlan.
+# Relançable : un second passage ne change rien. Netplan et pare-feu restent manuels (modop, lot C).
+#   cd ~/sii/ansible && ~/ansible/bin/ansible-playbook socle.yml [--limit pi32] [--check --diff]
+- name: Socle des nœuds
+  hosts: all
+  become: true
+  vars_files:
+    - "{{ lookup('env', 'HOME') }}/.ansible/become.yml"
+  vars:
+    ansible_become_password: "{{ mdp_sudo[inventory_hostname] }}"
+    racine: "{{ playbook_dir }}/.."
+  tasks:
+    - name: Docker installé (sinon configurations/machines/installation_docker.sh)
+      ansible.builtin.command: docker --version
+      changed_when: false
+
+    - name: Compte du nœud dans le groupe docker
+      ansible.builtin.user:
+        name: "{{ ansible_user }}"
+        groups: docker
+        append: true
+
+    - name: Registre local déclaré à Docker
+      ansible.builtin.copy:
+        dest: /etc/docker/daemon.json
+        content: "{ \"insecure-registries\": [\"{{ registre }}\"] }\n"
+        owner: root
+        mode: "0644"
+      notify: Recharger Docker
+
+    - name: Mises à jour automatiques désactivées (configurations/machines/apt/)
+      ansible.builtin.copy:
+        src: "{{ racine }}/configurations/machines/apt/20auto-upgrades"
+        dest: /etc/apt/apt.conf.d/20auto-upgrades
+        owner: root
+        mode: "0644"
+
+    - name: Réseaux macvlan (script généré, ne crée que les réseaux absents)
+      ansible.builtin.script: "{{ racine }}/configurations/machines/{{ inventory_hostname }}/creation_vlan.sh"
+      become: false
+      register: macvlan
+      changed_when: macvlan.stdout | trim | length > 0
+      when: (racine ~ '/configurations/machines/' ~ inventory_hostname ~ '/creation_vlan.sh') is file
+
+  handlers:
+    # reload et non restart : relit le registre déclaré sans arrêter les conteneurs (ni le procédé).
+    - name: Recharger Docker
+      ansible.builtin.systemd_service:
+        name: docker
+        state: reloaded

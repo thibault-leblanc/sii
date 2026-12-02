@@ -1,0 +1,28 @@
+# Bascule contrôlée (deployer.yml) : le maître « depart » arrête son agent (notify_stop arrête ses services),
+# « arrivee » prend la VIP et démarre les services HA. Le procédé redémarre à froid.
+- name: "{{ depart }} : arrêt de l'agent HA"
+  ansible.builtin.command: docker stop {{ agent_ha.nom }}
+  changed_when: true
+  when: inventory_hostname == depart
+
+- name: "{{ arrivee }} : VIP et services HA démarrés"
+  ansible.builtin.shell: >-
+    ip -4 -o addr show dev {{ interface_vip }} | grep -qw {{ vip }}
+    {% for s in services_ha %}&& [ -n "$(docker ps -q -f name=^{{ s.nom }}$ -f status=running)" ] {% endfor %}
+  register: prise
+  until: prise.rc == 0
+  retries: 24
+  delay: 5
+  changed_when: false
+  when: inventory_hostname == arrivee
+
+- name: "{{ depart }} : plus de VIP ni de service HA"
+  ansible.builtin.shell: >-
+    ! ip -4 -o addr show dev {{ interface_vip }} | grep -qw {{ vip }}
+    && [ -z "$(docker ps -q -f status=running {% for s in services_ha %}-f name=^{{ s.nom }}$ {% endfor %})" ]
+  register: lache
+  until: lache.rc == 0
+  retries: 12
+  delay: 5
+  changed_when: false
+  when: inventory_hostname == depart

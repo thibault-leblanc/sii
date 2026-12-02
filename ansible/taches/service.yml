@@ -1,0 +1,30 @@
+# Un service de classe A ou B (deployer.yml) : rien n'est fait si son conteneur est déjà conforme.
+- name: "{{ service.nom }} : changement prévu ?"
+  ansible.builtin.command: docker compose up -d --dry-run
+  args:
+    chdir: "{{ home }}/{{ service.chemin }}"
+  register: essai
+  changed_when: false
+  check_mode: false
+
+- name: "{{ service.nom }} : sauvegarde des volumes (classe B)"
+  when: (essai.stdout ~ essai.stderr) is search('creat|pull|start', ignorecase=true) and service.classe == 'B'
+  block:
+    - name: "{{ service.nom }} : dossier des sauvegardes"
+      ansible.builtin.file:
+        path: "{{ home }}/sauvegardes"
+        state: directory
+
+    - name: "{{ service.nom }} : archive ~/sauvegardes/{{ service.nom }}-{{ horodatage }}.tgz"
+      ansible.builtin.command: >-
+        tar -czf {{ home }}/sauvegardes/{{ service.nom }}-{{ horodatage }}.tgz -C /
+        {{ service.sauvegarde | map('regex_replace', '^/', '') | join(' ') }}
+      become: true
+      changed_when: true
+
+- name: "{{ service.nom }} : up -d"
+  ansible.builtin.command: docker compose up -d
+  args:
+    chdir: "{{ home }}/{{ service.chemin }}"
+  when: (essai.stdout ~ essai.stderr) is search('creat|pull|start', ignorecase=true)
+  changed_when: true
