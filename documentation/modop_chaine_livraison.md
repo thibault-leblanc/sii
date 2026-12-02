@@ -201,7 +201,7 @@ Retour arrière : migration inverse et `docker compose up -d` ; netplan par `--c
 pfSense (même VLAN pour les nœuds, règle WAN du poste). Routage par source sur pi31 (passif) aussi ; pi32 au choix.
 
 1. `configurations/construire_images.sh` : une version explicite par image, tag
-   `192.168.10.12:5000/sii/<nom>:<version>`, `docker push` à la place de `docker save`. Une version publiée n'est
+   `192.168.70.12:5000/sii/<nom>:<version>`, `docker push` à la place de `docker save`. Une version publiée n'est
    jamais réécrite.
 2. Figer `alpine:latest` (serveur FTP, agent de synchro). Traiter `scada-dev` (`fuxa:latest`) : figer ou retirer.
 3. Copier dans le registre les images de base et tierces en `linux/arm64` (dont `registry`), et en garder une archive

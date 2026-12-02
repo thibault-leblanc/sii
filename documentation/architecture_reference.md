@@ -61,7 +61,7 @@ Cible : page « Cible » de `archi_plateforme.drawio` (D9). VLAN n = 192.168.n.0
 | ⑥ Terminal (60) → tableaux de bord (50) | HTTP | À créer |
 | ⑦ Ansible (70) → machines (10) | SSH 22 | À créer |
 | ⑧ Sas → plateforme (10) : nœuds, commutateur, pare-feu | SSH, HTTP | En place |
-| ⑨ Sas → infrastructure (70) : git, registre, NetBox | SSH, HTTP | Partiel (aujourd'hui en 10) |
+| ⑨ Sas → infrastructure (70) : git, registre, NetBox | SSH, HTTP | Partiel (registre en 70 ; NetBox et git sur le sas) |
 | Zones 40, 50, 60 → 70 | DNS 53, temps 123 (GIA plus tard) | À créer |
 
 Sans terminaux, le sas accède aux IHM des zones 40 et 50. Tout flux absent de ce tableau est à interdire en fin de
@@ -163,4 +163,4 @@ Une brique est **terminée** quand les six preuves existent et que son retour ar
 | E11 | Le dépôt FTP du VLAN20 (`~/donnees/vlan20/donnees` sur pi51, répliqué sur pi31 et pi32) contient encore d'anciens artefacts de déploiement (`.tar`, compose, `config_cluster.json`) | Nettoyage avec accord (suppression) |
 | E12 | L'interface `iaac/` charge `vis-network` sans version (`unpkg.com/vis-network/...`) | À figer |
 | E14 | La VIP est retirée par `systemd-networkd` si netplan est appliqué sur le maître (constaté le 2026-12-01) | **Traité** (lot V) : interface VRRP `critical` ; active sur pi32, sur pi31 au prochain démarrage |
-| E13 | Services hors de leur zone cible : HA (VIP) et registre en VLAN10 (cible 70), SCADA en VLAN30 (cible 40), FTP en 20 et 30 (cible 50) | Lot R, puis déplacement service par service |
+| E13 | Services hors de leur zone cible : HA (VIP) en VLAN10 (cible 70 ; registre déplacé le 2026-12-02), SCADA en VLAN30 (cible 40), FTP en 20 et 30 (cible 50) | Lot R, puis déplacement service par service |
