@@ -3,7 +3,7 @@
     "nom_plateforme": "SII_PLATEFORME",
     "description": "Ontologie IaaC - Système d'Information Industriel. Synchronisée depuis NetBox (netbox/outils/vers_iaac.py) ; les champs ajoutés à la main sont conservés.",
     "source_de_verite": "NetBox (export : netbox/donnees/sii.yaml)",
-    "derniere_mise_a_jour": "2026-12-01"
+    "derniere_mise_a_jour": "2026-12-02"
   },
   "reseaux_globaux": {
     "VLAN10": {
@@ -721,7 +721,7 @@
       "compose": {
         "image": "registry:3.1.2",
         "ports": [
-          "192.168.10.12:5000:5000"
+          "192.168.70.12:5000:5000"
         ],
         "restart": "unless-stopped",
         "service": "registre",
@@ -980,18 +980,18 @@
     },
     {
       "client": "pi31",
-      "source": "192.168.10.10",
+      "source": "192.168.70.10",
       "service": "registre/http",
-      "destination": "192.168.10.12",
+      "destination": "192.168.70.12",
       "proto": "tcp",
       "ports": "5000",
       "pare_feu": "non"
     },
     {
       "client": "pi32",
-      "source": "192.168.10.11",
+      "source": "192.168.70.11",
       "service": "registre/http",
-      "destination": "192.168.10.12",
+      "destination": "192.168.70.12",
       "proto": "tcp",
       "ports": "5000",
       "pare_feu": "non"
@@ -1000,7 +1000,7 @@
       "client": "poste-admin",
       "source": "192.168.1.26",
       "service": "registre/http",
-      "destination": "192.168.10.12",
+      "destination": "192.168.70.12",
       "proto": "tcp",
       "ports": "5000",
       "pare_feu": "oui"
