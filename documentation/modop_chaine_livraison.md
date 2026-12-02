@@ -7,7 +7,7 @@
 | Public | agents Claude Code (VS Code, poste d'administration) et administrateur |
 | Règles permanentes | `CLAUDE.md` à la racine : elles priment sur ce document |
 | Cible | `documentation/architecture_reference.md` |
-| Statut | lots 0, S, A, R, V, B et C faits (2026-12-02) ; lot D en cours : D1 à D3 faits (2026-12-02), D4 à D6 à décider (journal d'exploitation) |
+| Statut | lots 0, S, A, R, V, B et C faits (2026-12-02) ; lot D en cours : D1 à D3 faits et fusionnés (2026-12-02), D4 à D6 et points ouverts à traiter (journal d'exploitation) |
 
 ## 1. Objectif et architecture cible
 
@@ -288,8 +288,8 @@ multi-nœuds ; schémas réels (Physique, Logique) mis à jour à chaque étape.
 | O7 | `50-cloud-init.yaml` résiduel sur pi32 et pi51 (surchargé, sans effet) | Suppression |
 | O8 | Alimentation de pi51 (sous-tension du 2026-12-02) | Vérification par l'administrateur |
 | O9 | Source de temps sans internet (horloge RTC de pi51, GPS) | Avant le lot F |
-| O10 | Renvoi du domaine `sii.internal` vers `192.168.70.53` dans le résolveur de pfSense (Domain Overrides) : après une panne de `dns`, `systemd-resolved` reste sur le secours `192.168.10.1`, qui ignore les noms de la plateforme | Administrateur (pfSense) |
-| O11 | Règles pfSense du lot D à resserrer : règles NTP en TCP inutiles (NTP est en UDP) ; règles UDP sur tous les ports au lieu de 53 et 123 | Administrateur (pfSense) |
+| O10 | Renvoi du domaine `sii.internal` vers `192.168.70.53` dans le résolveur de pfSense (Domain Overrides) : après une panne de `dns`, `systemd-resolved` reste sur le secours `192.168.10.1`, qui ignore les noms de la plateforme | Surcharge saisie le 2026-12-02 ; **pas encore effective** (pfSense répond NXDOMAIN depuis la racine) : vérifier qu'elle est appliquée |
+| O11 | Règles pfSense du lot D à resserrer : règles NTP en TCP inutiles (NTP est en UDP) ; règles UDP sur tous les ports au lieu de 53 et 123 | **Fait** le 2026-12-02 (vérifié depuis les nœuds) |
 
 Le lien `vers_iaac.py` → GitHub est reporté au lot E (pas d'interface web sur le dépôt nu). Les images tierces sont
 déjà dans le registre (lot B).
