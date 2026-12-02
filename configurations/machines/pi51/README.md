@@ -27,12 +27,12 @@
 
 | Service | Dossier | IP | Démarrage | Image |
 |---|---|---|---|---|
-| `donnees-vlan-20` (infra) | `~/donnees-vlan-20` | 192.168.20.30 | Docker, toujours | `serveur-ftp:latest` |
-| `donnees-vlan-30` (infra) | `~/donnees-vlan-30` | 192.168.30.30 | Docker, toujours | `serveur-ftp:latest` |
+| `donnees-vlan-20` (infra) | `~/donnees-vlan-20` | 192.168.20.30 | Docker, toujours | `192.168.70.20:5000/sii/serveur-ftp:1.0.0` |
+| `donnees-vlan-30` (infra) | `~/donnees-vlan-30` | 192.168.30.30 | Docker, toujours | `192.168.70.20:5000/sii/serveur-ftp:1.0.0` |
 | `registre` (infra) | `~/registre` | 192.168.70.20 | Docker, toujours | `registry:3.1.2` |
-| `scada` (conduite) | `~/scada` | 192.168.30.10 | Docker, toujours | `scada-fuxa:1.3.3` |
-| `sync-vlan-20` (infra) | `~/agent-sync/sync-vlan-20` | 192.168.20.31 | Docker, toujours | `agent-sync:latest` |
-| `sync-vlan-30` (infra) | `~/agent-sync/sync-vlan-30` | 192.168.30.31 | Docker, toujours | `agent-sync:latest` |
+| `scada` (conduite) | `~/scada` | 192.168.30.10 | Docker, toujours | `192.168.70.20:5000/sii/scada-fuxa:1.3.3-1` |
+| `sync-vlan-20` (infra) | `~/agent-sync/sync-vlan-20` | 192.168.20.31 | Docker, toujours | `192.168.70.20:5000/sii/agent-sync:1.0.0` |
+| `sync-vlan-30` (infra) | `~/agent-sync/sync-vlan-30` | 192.168.30.31 | Docker, toujours | `192.168.70.20:5000/sii/agent-sync:1.0.0` |
 
 ## Fichiers de ce dossier
 

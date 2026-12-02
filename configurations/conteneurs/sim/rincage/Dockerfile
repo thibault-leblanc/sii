@@ -1,4 +1,4 @@
-FROM python:3.11-slim
+FROM python:3.11.18-slim-trixie
 WORKDIR /app
 
 # 1. On copie le fichier requirements.txt en premier

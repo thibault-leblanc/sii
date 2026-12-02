@@ -143,8 +143,9 @@ Quatre images portent des correctifs de l'audit (détail dans `documentation/aud
 | `agent-ha` | images lues seulement dans `~/images`, pas d'arrêt du procédé au démarrage de l'agent, sonde par service | pi31, pi32 |
 | `agent-sync` | synchro suspendue si la source est vide, délai de connexion de 5 s | pi51 |
 
-Les `.tar` sont construits d'avance par `sh configurations/construire_images.sh` (dossier `configurations/images/`,
-hors git). Les copier :
+**Depuis le lot B (2026-12-02)**, les images sont tirées du registre local (`docker compose pull`, noms versionnés
+dans NetBox) ; la copie de `.tar` ci-dessous ne sert plus qu'en secours, jusqu'au retrait du chargeur (lot C).
+Anciens `.tar` (dossier `configurations/images/`, hors git) :
 
 ```sh
 ssh pi31@192.168.10.10 mkdir -p images ; ssh pi32@192.168.10.11 mkdir -p images

@@ -128,7 +128,7 @@ class TestGeneration(unittest.TestCase):
     def test_compose_automate(self):
         doc = lire_yaml(self.f["pi31/api/rincage/docker-compose.yml"])
         self.assertEqual(doc["services"]["api_rincage"], {
-            "image": "api-rincage-image:latest", "container_name": "api-rincage", "restart": "no",
+            "image": "192.168.70.20:5000/sii/api-rincage:1.0.0", "container_name": "api-rincage", "restart": "no",
             "volumes": ["./config_api.json:/app/config_api.json"],
             "networks": {"vlan20": {"ipv4_address": "192.168.20.20"},
                          "vlan30": {"ipv4_address": "192.168.30.20", "gw_priority": 1}}})  # route par défaut : VLAN30
@@ -334,6 +334,17 @@ class TestIaac(unittest.TestCase):
 
     def test_stable(self):
         self.assertEqual(self.synchroniser(self.m, self.base), self.base)
+
+    def test_champ_retire_de_netbox_retire(self):
+        # Une IP retirée d'une interface dans NetBox disparaît de l'IaC ; un ajout manuel sur l'interface reste.
+        ancien = copy.deepcopy(self.base)
+        itf = ancien["ressources_physiques"]["pi31"]["interfaces"]["eth0.10"]
+        itf["note"] = "câble bleu"
+        self.m["equipements"]["pi31"]["interfaces"]["eth0.10"].pop("ip")
+        self.m["equipements"]["pi31"]["interfaces"]["eth0.10"].pop("principale")
+        nouveau = self.synchroniser(self.m, ancien)["ressources_physiques"]["pi31"]["interfaces"]["eth0.10"]
+        self.assertNotIn("ip", nouveau)
+        self.assertEqual(nouveau["note"], "câble bleu")
 
     def test_port_mixte(self):
         self.m["vlans"][40] = {"nom": "VLAN40", "prefixe": "192.168.40.0/24"}

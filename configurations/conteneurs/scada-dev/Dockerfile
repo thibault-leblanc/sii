@@ -1,4 +1,4 @@
-FROM frangoteam/fuxa:latest
+FROM frangoteam/fuxa:1.3.3
 
 # 1. Passer en root pour installer et corriger les permissions
 USER root

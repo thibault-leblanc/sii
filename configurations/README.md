@@ -6,28 +6,35 @@ Ce dossier contient le code et les Dockerfile des images, les configurations des
 
 ## Briques de la plateforme
 
-| Dossier | Image | Rôle | Nœuds |
+| Dossier | Image (registre `192.168.70.20:5000`) | Rôle | Nœuds |
 |---|---|---|---|
-| [`conteneurs/api/rincage/`](conteneurs/api/rincage/README.md) | `api-rincage-image` | Automate logiciel : Modbus vers le simulateur, serveur OPC-UA vers le SCADA | pi31, pi32 (HA) |
-| [`conteneurs/sim/rincage/`](conteneurs/sim/rincage/README.md) | `simu-rincage-image` | Simulateur physique du tambour de rinçage (serveur Modbus) | pi31, pi32 (HA) |
-| [`conteneurs/cluster/`](conteneurs/cluster/README.md) | `agent-ha` | Agent de haute disponibilité (keepalived, VRRP) | pi31, pi32 |
-| [`conteneurs/scada/`](conteneurs/scada/README.md) | `scada-fuxa:1.3.3` | SCADA FUXA, IHM de conduite | pi51 (cluster conduite) |
-| [`conteneurs/donnees/`](conteneurs/donnees/readme.md) | `serveur-ftp`, `agent-sync` | Ingestion FTP et réplication rsync des données par VLAN | pi51 |
+| [`conteneurs/api/rincage/`](conteneurs/api/rincage/README.md) | `sii/api-rincage:1.0.0` | Automate logiciel : Modbus vers le simulateur, serveur OPC-UA vers le SCADA | pi31, pi32 (HA) |
+| [`conteneurs/sim/rincage/`](conteneurs/sim/rincage/README.md) | `sii/sim-rincage:1.0.0` | Simulateur physique du tambour de rinçage (serveur Modbus) | pi31, pi32 (HA) |
+| [`conteneurs/cluster/`](conteneurs/cluster/README.md) | `sii/agent-ha:1.0.0` | Agent de haute disponibilité (keepalived, VRRP) | pi31, pi32 |
+| [`conteneurs/scada/`](conteneurs/scada/README.md) | `sii/scada-fuxa:1.3.3-1` | SCADA FUXA, IHM de conduite | pi51 (cluster conduite) |
+| [`conteneurs/donnees/`](conteneurs/donnees/readme.md) | `sii/serveur-ftp:1.0.0`, `sii/agent-sync:1.0.0` | Ingestion FTP et réplication rsync des données par VLAN | pi51 |
 | [`machines/`](machines/README.md) | — | Un dossier généré par nœud (ce qui y est déployé, fiche) ; préparation de l'hôte (Docker, mises à jour) | pi31, pi32, pi51 |
 
 ## Construire les images
 
 Les Pi sont en arm64 ; les images sont construites sur le poste d'administration (Docker Desktop, `buildx` avec
-émulation arm64) puis exportées en `.tar` dans `configurations/images/` (hors git) :
+émulation arm64) et poussées dans le registre local sous un nom versionné, `192.168.70.20:5000/sii/<nom>:<version>`
+(lot B). Une version publiée n'est jamais réécrite : le script refuse ; changer une image = augmenter sa version
+dans le script, puis dans NetBox (migration).
 
 ```sh
 sh configurations/construire_images.sh              # toutes
 sh configurations/construire_images.sh agent-ha     # une seule
+sh configurations/construire_images.sh --bases      # images de base et tierces copiées dans le registre (base/...)
 ```
+
+Les images de base sont aussi archivées hors git (`D:\Documents\Cyber\archives_plateforme\images-base\`) pour
+reconstruire pi51 sans internet. Les anciens `.tar` de `configurations/images/` ne servent plus qu'au chargeur de
+l'agent HA, retiré au lot C.
 
 Les versions des images de base et des dépendances sont figées (audit R2, R4). Chaque dossier a un
 `.dockerignore` : les anciennes images `.tar` ne doivent jamais entrer dans une image.
-Déploiement d'une image : voir `netbox/README.md` (dépôt dans `~/images` des nœuds, chargement par l'agent HA).
+Déploiement d'une image : nom versionné dans NetBox, puis `docker compose pull` et `up -d` (ou procédure HA du modop, §5).
 
 ## Essais et archives
 

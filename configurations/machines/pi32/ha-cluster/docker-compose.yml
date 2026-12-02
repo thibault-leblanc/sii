@@ -2,7 +2,7 @@
 name: ha-cluster
 services:
   ha-cluster:
-    image: agent-ha:latest
+    image: 192.168.70.20:5000/sii/agent-ha:1.0.0
     container_name: ha-cluster
     restart: unless-stopped
     network_mode: host
