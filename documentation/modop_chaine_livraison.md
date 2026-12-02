@@ -183,25 +183,35 @@ procédé à l'arrêt ou accepté comme interrompu.
 
 ## Lot B : images versionnées
 
-**Étape préalable (préparée le 2026-12-01) : registre en VLAN70**, pour que les images portent l'adresse finale
-`192.168.70.12:5000/sii/<nom>:<version>`.
+**Étape préalable : registre en VLAN70, dans son propre conteneur** (revue le 2026-12-02 ; principe D11 à
+valider : tout service est un conteneur avec sa propre IP dans sa zone, le nœud n'est que le support, adressé en
+VLAN10 seulement ; exception : agents système en réseau hôte, comme l'agent HA). Premier essai (registre publié sur
+l'IP de pi51 `.70.12`, routage par source) : injoignable depuis le poste (réponses du conteneur routées avant la
+traduction d'adresse), voir le journal du 2026-12-02.
 
-1. Outils, avec tests : routage par source généré dans netplan pour toute interface à IP non principale (table par
-   VLAN : `from 192.168.70.12` → `via 192.168.70.1`) ; matrice de flux et validation lisant l'IP publiée par
-   `compose.ports` (sinon la destination affichée serait `.10.12`).
-2. Migration NetBox : écoute du registre sur `192.168.70.12:5000` ; `synchro.py`, relecture du diff.
-3. pi51 : netplan par `netplan try --config-file` ; contrôle : ping du poste vers `.70.12`.
-4. `daemon.json` des trois Pi (`reload`) et Docker Desktop (NetBox à relancer) : ajouter `192.168.70.12:5000`,
-   garder `.10.12` pendant la transition.
-5. Publication du compose du registre sur pi51, `docker compose up -d`.
-6. Recette : catalogue en `.70.12` depuis le poste, pi31, pi32 ; image poussée du poste, tirée par pi32 ; plus
-   d'écoute sur `.10.12:5000` ; `derive.py` 0 écart. Puis retrait de `.10.12` de `daemon.json`, schéma, fiche,
-   référence (E13), journal.
-Retour arrière : migration inverse et `docker compose up -d` ; netplan par `--config-file`. Pas de nouvelle règle
-pfSense (même VLAN pour les nœuds, règle WAN du poste). Routage par source sur pi31 (passif) aussi ; pi32 au choix.
+0. **Décisions de l'administrateur** : D11 ; plan d'adressage du VLAN70 (proposé : `.1` passerelle, `.10` à `.199`
+   services fixes par dizaine de famille, `.224/27` plage macvlan sans recouvrement) ; VIP VRRP maintenue en VLAN10
+   (les services portent leurs propres IP mobiles) ; page Cible mise à jour.
+1. Référence : D11, §3 (contenu du VLAN70 : services, plus de nœuds), E13 revu ; modop.
+2. Outils, avec tests : retrait du routage par source (plus d'IP non principale sur les nœuds).
+3. Migration NetBox : plage macvlan du VLAN70 ; registre en `192.168.70.20` sur le réseau `vlan70` (plus de
+   publication sur l'hôte) ; adresses `.70.10` à `.12` retirées des nœuds (`eth0.70` reste comme parent).
+4. pfSense : vérifier que les règles du VLAN10 laissent les nœuds joindre `.70.20:5000` (un nœud ne joint pas ses
+   propres conteneurs macvlan : pi51 passe par le pare-feu) ; sinon une règle « VLAN10 → registre, tcp 5000 ».
+5. pi51 : netplan (retrait de `.70.12` et des règles) par installation + `netplan try` (copie de l'ancien) ;
+   `creation_vlan.sh` (réseau `vlan70`) ; registre redéployé (`docker compose up -d`, données conservées).
+6. pi32 : netplan par la même méthode ; pi31 (maître) : installé sans application.
+7. `daemon.json` des trois Pi (`reload`) et Docker Desktop (NetBox à relancer) : `192.168.70.20:5000` seulement.
+8. Recette : catalogue joignable depuis le poste, pi31, pi32, pi51 ; image poussée du poste, tirée par pi32 et
+   pi51 ; plus d'écoute sur `.10.12` ni `.70.12` ; `derive.py` 0 écart ; chaîne SCADA validée.
+9. Schéma (pages réelles), fiche du registre, référence, journal ; fusion et push avec accord.
+
+Retour arrière : migration inverse (registre publié sur `.10.12`) et `docker compose up -d` ; netplan précédent
+réinstallé (copie dans `/root/`) puis `netplan try`. HA des services du socle : même modèle que le cluster
+fonctionnel (agent par cluster, généré depuis NetBox, sans nœud central) ; témoin tiers au lot H (H3).
 
 1. `configurations/construire_images.sh` : une version explicite par image, tag
-   `192.168.70.12:5000/sii/<nom>:<version>`, `docker push` à la place de `docker save`. Une version publiée n'est
+   `192.168.70.20:5000/sii/<nom>:<version>`, `docker push` à la place de `docker save`. Une version publiée n'est
    jamais réécrite.
 2. Figer `alpine:latest` (serveur FTP, agent de synchro). Traiter `scada-dev` (`fuxa:latest`) : figer ou retirer.
 3. Copier dans le registre les images de base et tierces en `linux/arm64` (dont `registry`), et en garder une archive
