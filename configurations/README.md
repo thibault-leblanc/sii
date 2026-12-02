@@ -6,13 +6,13 @@ Ce dossier contient le code et les Dockerfile des images, les configurations des
 
 ## Briques de la plateforme
 
-| Dossier | Image | Rôle | Nœuds |
+| Dossier | Image (registre `192.168.70.20:5000`) | Rôle | Nœuds |
 |---|---|---|---|
-| [`conteneurs/api/rincage/`](conteneurs/api/rincage/README.md) | `api-rincage-image` | Automate logiciel : Modbus vers le simulateur, serveur OPC-UA vers le SCADA | pi31, pi32 (HA) |
-| [`conteneurs/sim/rincage/`](conteneurs/sim/rincage/README.md) | `simu-rincage-image` | Simulateur physique du tambour de rinçage (serveur Modbus) | pi31, pi32 (HA) |
-| [`conteneurs/cluster/`](conteneurs/cluster/README.md) | `agent-ha` | Agent de haute disponibilité (keepalived, VRRP) | pi31, pi32 |
-| [`conteneurs/scada/`](conteneurs/scada/README.md) | `scada-fuxa:1.3.3` | SCADA FUXA, IHM de conduite | pi51 (cluster conduite) |
-| [`conteneurs/donnees/`](conteneurs/donnees/readme.md) | `serveur-ftp`, `agent-sync` | Ingestion FTP et réplication rsync des données par VLAN | pi51 |
+| [`conteneurs/api/rincage/`](conteneurs/api/rincage/README.md) | `sii/api-rincage:1.0.0` | Automate logiciel : Modbus vers le simulateur, serveur OPC-UA vers le SCADA | pi31, pi32 (HA) |
+| [`conteneurs/sim/rincage/`](conteneurs/sim/rincage/README.md) | `sii/sim-rincage:1.0.0` | Simulateur physique du tambour de rinçage (serveur Modbus) | pi31, pi32 (HA) |
+| [`conteneurs/cluster/`](conteneurs/cluster/README.md) | `sii/agent-ha:1.0.0` | Agent de haute disponibilité (keepalived, VRRP) | pi31, pi32 |
+| [`conteneurs/scada/`](conteneurs/scada/README.md) | `sii/scada-fuxa:1.3.3-1` | SCADA FUXA, IHM de conduite | pi51 (cluster conduite) |
+| [`conteneurs/donnees/`](conteneurs/donnees/readme.md) | `sii/serveur-ftp:1.0.0`, `sii/agent-sync:1.0.0` | Ingestion FTP et réplication rsync des données par VLAN | pi51 |
 | [`machines/`](machines/README.md) | — | Un dossier généré par nœud (ce qui y est déployé, fiche) ; préparation de l'hôte (Docker, mises à jour) | pi31, pi32, pi51 |
 
 ## Construire les images

@@ -7,7 +7,7 @@
 | Public | agents Claude Code (VS Code, poste d'administration) et administrateur |
 | Règles permanentes | `CLAUDE.md` à la racine : elles priment sur ce document |
 | Cible | `documentation/architecture_reference.md` |
-| Statut | lots 0, S, A, R et V faits ; registre en conteneur `.70.20` (étape préalable du lot B) ; prochain : lot B (journal d'exploitation) |
+| Statut | lots 0, S, A, R, V et B faits (2026-12-02) ; prochain : lot C (journal d'exploitation) |
 
 ## 1. Objectif et architecture cible
 
@@ -222,6 +222,9 @@ fonctionnel (agent par cluster, généré depuis NetBox, sans nœud central) ; t
 **Recette** : chaque conteneur utilise une image du registre, `derive.py` 0 écart, chaîne SCADA validée.
 
 **Retour arrière** : remettre l'ancien nom d'image dans NetBox (images conservées sur les nœuds jusqu'à la fin du lot).
+
+**Fait le 2026-12-02** (journal) : recette conforme. Les anciennes images (`*:latest`, chargées par `.tar`) restent
+sur les nœuds ; leur suppression attend l'accord de l'administrateur.
 
 Le chargeur `auto_loader.sh` et le dépôt `~/images` ne sont retirés qu'après la recette du lot C.
 
