@@ -193,6 +193,21 @@ equipements:
       igc3:
         description: libre (ancien VLAN30), câble vers port8
         cable: commutateur/port8
+    ports:
+      dns:
+        proto: udp
+        ports:
+        - 53
+        clients:
+        - dns
+        description: Résolveur du pare-feu, relais du DNS local (règle sur l'onglet VLAN70)
+      ntp:
+        proto: udp
+        ports:
+        - 123
+        clients:
+        - temps
+        description: Heure du pare-feu, source du serveur de temps local (règle sur l'onglet VLAN70)
   pi31:
     type: rpi-3b
     role: noeud-fonctionnel
@@ -377,6 +392,43 @@ services:
         clients:
         - poste-admin
         - scada
+  dns:
+    cluster: infra
+    description: 'Résolveur DNS local (dnsmasq) : noms de la plateforme depuis NetBox, le reste par le pare-feu'
+    source: configurations/conteneurs/dns
+    chemin: dns
+    classe: A
+    hotes_dns: hotes/sii.hosts
+    ip:
+      vlan70: 192.168.70.53/24
+    compose:
+      image: 192.168.70.20:5000/sii/dns:1.0.0
+      restart: unless-stopped
+      service: dns
+      volumes:
+      - ./hotes:/hotes:ro
+      container_name: dns
+    ports:
+      dns:
+        proto: udp
+        ports:
+        - 53
+        clients:
+        - pi31
+        - pi32
+        - pi51
+        - poste-admin
+        description: Résolution des noms (sii.internal, relais du reste)
+      dns-tcp:
+        proto: tcp
+        ports:
+        - 53
+        clients:
+        - pi31
+        - pi32
+        - pi51
+        - poste-admin
+        description: Résolution des noms, réponses longues
   donnees-vlan-20:
     cluster: infra
     description: Serveur FTP, ingestion du réseau terrain
@@ -557,3 +609,26 @@ services:
       environment:
       - VLAN_CIBLE=vlan30
       container_name: sync-vlan-30
+  temps:
+    cluster: infra
+    description: 'Serveur de temps local (chrony, sans réglage de l''horloge de l''hôte), source : le pare-feu'
+    source: configurations/conteneurs/temps
+    chemin: temps
+    classe: A
+    ip:
+      vlan70: 192.168.70.123/24
+    compose:
+      image: 192.168.70.20:5000/sii/temps:1.0.0
+      restart: unless-stopped
+      service: temps
+      container_name: temps
+    ports:
+      ntp:
+        proto: udp
+        ports:
+        - 123
+        clients:
+        - pi31
+        - pi32
+        - pi51
+        description: Heure des nœuds

@@ -3,7 +3,7 @@
     "nom_plateforme": "SII_PLATEFORME",
     "description": "Ontologie IaaC - Système d'Information Industriel. Synchronisée depuis NetBox (netbox/outils/vers_iaac.py) ; les champs ajoutés à la main sont conservés.",
     "source_de_verite": "NetBox (export : netbox/donnees/sii.yaml)",
-    "derniere_mise_a_jour": "2026-12-02"
+    "derniere_mise_a_jour": "2026-12-03"
   },
   "reseaux_globaux": {
     "VLAN10": {
@@ -253,6 +253,28 @@
           "liaison_physique": "commutateur/port8",
           "description": "libre (ancien VLAN30), câble vers port8"
         }
+      },
+      "ports": {
+        "dns": {
+          "proto": "udp",
+          "ports": [
+            53
+          ],
+          "clients": [
+            "dns"
+          ],
+          "description": "Résolveur du pare-feu, relais du DNS local (règle sur l'onglet VLAN70)"
+        },
+        "ntp": {
+          "proto": "udp",
+          "ports": [
+            123
+          ],
+          "clients": [
+            "temps"
+          ],
+          "description": "Heure du pare-feu, source du serveur de temps local (règle sur l'onglet VLAN70)"
+        }
       }
     },
     "pi31": {
@@ -415,12 +437,14 @@
         "conduite"
       ],
       "charges_logiques_nominales": [
+        "dns",
         "donnees-vlan-20",
         "donnees-vlan-30",
         "registre",
         "scada",
         "sync-vlan-20",
-        "sync-vlan-30"
+        "sync-vlan-30",
+        "temps"
       ],
       "arborescence_hote": {
         "racine_projets": "/home/pi51",
@@ -566,6 +590,62 @@
           "./config_api.json:/app/config_api.json"
         ],
         "container_name": "api-rincage"
+      }
+    },
+    "dns": {
+      "type": "conteneur_docker",
+      "nom": "dns",
+      "fonction": "Résolveur DNS local (dnsmasq) : noms de la plateforme depuis NetBox, le reste par le pare-feu",
+      "cluster": "infra",
+      "hote_parent": [
+        "pi51"
+      ],
+      "haute_disponibilite": false,
+      "depot_source": "https://github.com/thibault-leblanc/sii/tree/main/configurations/conteneurs/dns",
+      "chemin_deploiement": "dns",
+      "interfaces": {
+        "vlan70": {
+          "type": "macvlan",
+          "vlan_id": "VLAN70",
+          "ip_statique": "192.168.70.53"
+        }
+      },
+      "ports": {
+        "dns": {
+          "proto": "udp",
+          "ports": [
+            53
+          ],
+          "clients": [
+            "pi31",
+            "pi32",
+            "pi51",
+            "poste-admin"
+          ],
+          "description": "Résolution des noms (sii.internal, relais du reste)"
+        },
+        "dns-tcp": {
+          "proto": "tcp",
+          "ports": [
+            53
+          ],
+          "clients": [
+            "pi31",
+            "pi32",
+            "pi51",
+            "poste-admin"
+          ],
+          "description": "Résolution des noms, réponses longues"
+        }
+      },
+      "compose": {
+        "image": "192.168.70.20:5000/sii/dns:1.0.0",
+        "restart": "unless-stopped",
+        "service": "dns",
+        "volumes": [
+          "./hotes:/hotes:ro"
+        ],
+        "container_name": "dns"
       }
     },
     "donnees-vlan-20": {
@@ -877,6 +957,45 @@
         ],
         "container_name": "sync-vlan-30"
       }
+    },
+    "temps": {
+      "type": "conteneur_docker",
+      "nom": "temps",
+      "fonction": "Serveur de temps local (chrony, sans réglage de l'horloge de l'hôte), source : le pare-feu",
+      "cluster": "infra",
+      "hote_parent": [
+        "pi51"
+      ],
+      "haute_disponibilite": false,
+      "depot_source": "https://github.com/thibault-leblanc/sii/tree/main/configurations/conteneurs/temps",
+      "chemin_deploiement": "temps",
+      "interfaces": {
+        "vlan70": {
+          "type": "macvlan",
+          "vlan_id": "VLAN70",
+          "ip_statique": "192.168.70.123"
+        }
+      },
+      "ports": {
+        "ntp": {
+          "proto": "udp",
+          "ports": [
+            123
+          ],
+          "clients": [
+            "pi31",
+            "pi32",
+            "pi51"
+          ],
+          "description": "Heure des nœuds"
+        }
+      },
+      "compose": {
+        "image": "192.168.70.20:5000/sii/temps:1.0.0",
+        "restart": "unless-stopped",
+        "service": "temps",
+        "container_name": "temps"
+      }
     }
   },
   "vrrp": {
@@ -908,6 +1027,96 @@
       "destination": "192.168.30.20",
       "proto": "tcp",
       "ports": "4840",
+      "pare_feu": "non"
+    },
+    {
+      "client": "pi31",
+      "source": "192.168.10.10",
+      "service": "dns/dns",
+      "destination": "192.168.70.53",
+      "proto": "udp",
+      "ports": "53",
+      "pare_feu": "oui"
+    },
+    {
+      "client": "pi32",
+      "source": "192.168.10.11",
+      "service": "dns/dns",
+      "destination": "192.168.70.53",
+      "proto": "udp",
+      "ports": "53",
+      "pare_feu": "oui"
+    },
+    {
+      "client": "pi51",
+      "source": "192.168.10.12",
+      "service": "dns/dns",
+      "destination": "192.168.70.53",
+      "proto": "udp",
+      "ports": "53",
+      "pare_feu": "oui"
+    },
+    {
+      "client": "poste-admin",
+      "source": "192.168.1.26",
+      "service": "dns/dns",
+      "destination": "192.168.70.53",
+      "proto": "udp",
+      "ports": "53",
+      "pare_feu": "oui"
+    },
+    {
+      "client": "pi31",
+      "source": "192.168.10.10",
+      "service": "dns/dns-tcp",
+      "destination": "192.168.70.53",
+      "proto": "tcp",
+      "ports": "53",
+      "pare_feu": "oui"
+    },
+    {
+      "client": "pi32",
+      "source": "192.168.10.11",
+      "service": "dns/dns-tcp",
+      "destination": "192.168.70.53",
+      "proto": "tcp",
+      "ports": "53",
+      "pare_feu": "oui"
+    },
+    {
+      "client": "pi51",
+      "source": "192.168.10.12",
+      "service": "dns/dns-tcp",
+      "destination": "192.168.70.53",
+      "proto": "tcp",
+      "ports": "53",
+      "pare_feu": "oui"
+    },
+    {
+      "client": "poste-admin",
+      "source": "192.168.1.26",
+      "service": "dns/dns-tcp",
+      "destination": "192.168.70.53",
+      "proto": "tcp",
+      "ports": "53",
+      "pare_feu": "oui"
+    },
+    {
+      "client": "dns",
+      "source": "192.168.70.53",
+      "service": "pare-feu/dns",
+      "destination": "192.168.70.1",
+      "proto": "udp",
+      "ports": "53",
+      "pare_feu": "non"
+    },
+    {
+      "client": "temps",
+      "source": "192.168.70.123",
+      "service": "pare-feu/ntp",
+      "destination": "192.168.70.1",
+      "proto": "udp",
+      "ports": "123",
       "pare_feu": "non"
     },
     {
@@ -1026,6 +1235,33 @@
       "proto": "tcp",
       "ports": "502",
       "pare_feu": "non"
+    },
+    {
+      "client": "pi31",
+      "source": "192.168.10.10",
+      "service": "temps/ntp",
+      "destination": "192.168.70.123",
+      "proto": "udp",
+      "ports": "123",
+      "pare_feu": "oui"
+    },
+    {
+      "client": "pi32",
+      "source": "192.168.10.11",
+      "service": "temps/ntp",
+      "destination": "192.168.70.123",
+      "proto": "udp",
+      "ports": "123",
+      "pare_feu": "oui"
+    },
+    {
+      "client": "pi51",
+      "source": "192.168.10.12",
+      "service": "temps/ntp",
+      "destination": "192.168.70.123",
+      "proto": "udp",
+      "ports": "123",
+      "pare_feu": "oui"
     }
   ]
 }

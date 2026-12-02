@@ -27,12 +27,14 @@
 
 | Service | Dossier | IP | Démarrage | Image |
 |---|---|---|---|---|
+| `dns` (infra) | `~/dns` | 192.168.70.53 | Docker, toujours | `192.168.70.20:5000/sii/dns:1.0.0` |
 | `donnees-vlan-20` (infra) | `~/donnees-vlan-20` | 192.168.20.30 | Docker, toujours | `192.168.70.20:5000/sii/serveur-ftp:1.0.0` |
 | `donnees-vlan-30` (infra) | `~/donnees-vlan-30` | 192.168.30.30 | Docker, toujours | `192.168.70.20:5000/sii/serveur-ftp:1.0.0` |
 | `registre` (infra) | `~/registre` | 192.168.70.20 | Docker, toujours | `registry:3.1.2` |
 | `scada` (conduite) | `~/scada` | 192.168.30.10 | Docker, toujours | `192.168.70.20:5000/sii/scada-fuxa:1.3.3-1` |
 | `sync-vlan-20` (infra) | `~/agent-sync/sync-vlan-20` | 192.168.20.31 | Docker, toujours | `192.168.70.20:5000/sii/agent-sync:1.0.0` |
 | `sync-vlan-30` (infra) | `~/agent-sync/sync-vlan-30` | 192.168.30.31 | Docker, toujours | `192.168.70.20:5000/sii/agent-sync:1.0.0` |
+| `temps` (infra) | `~/temps` | 192.168.70.123 | Docker, toujours | `192.168.70.20:5000/sii/temps:1.0.0` |
 
 ## Fichiers de ce dossier
 
@@ -42,10 +44,13 @@
 | `agent-sync/sync-vlan-20/docker-compose.yml` | `~/agent-sync/sync-vlan-20/docker-compose.yml` |
 | `agent-sync/sync-vlan-30/docker-compose.yml` | `~/agent-sync/sync-vlan-30/docker-compose.yml` |
 | `creation_vlan.sh` | `~/creation_vlan.sh` : réseaux Docker macvlan, à lancer une fois (relançable) |
+| `dns/docker-compose.yml` | `~/dns/docker-compose.yml` |
+| `dns/hotes/sii.hosts` | `~/dns/hotes/sii.hosts` |
 | `donnees-vlan-20/docker-compose.yml` | `~/donnees-vlan-20/docker-compose.yml` |
 | `donnees-vlan-30/docker-compose.yml` | `~/donnees-vlan-30/docker-compose.yml` |
 | `registre/docker-compose.yml` | `~/registre/docker-compose.yml` |
 | `scada/docker-compose.yml` | `~/scada/docker-compose.yml` |
+| `temps/docker-compose.yml` | `~/temps/docker-compose.yml` |
 
 Données **amorcées** (déposées seulement si absentes, jamais écrasées) :
 - `~/scada/appdata/settings.js` depuis `configurations/conteneurs/scada/donnees/settings.js`

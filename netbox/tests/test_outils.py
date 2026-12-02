@@ -219,9 +219,11 @@ class TestGeneration(unittest.TestCase):
         self.assertTrue(all(l["from"] in ids and l["to"] in ids for l in donnees["liens"]))  # aucun lien orphelin
         rouges = [l for l in donnees["liens"] if l["couche"] == "flux" and l["color"] == "#dc2626"]
         # rsync x4 ; poste (côté WAN) : SSH x3, OPC-UA, IHM du SCADA, registre ; nœuds (VLAN10) vers le registre
-        # en VLAN70 x3 (D11 : un nœud n'est adressé qu'en VLAN10).
-        self.assertEqual(len(rouges), 13)
-        self.assertTrue({("poste-admin", "registre"), ("pi31", "registre"), ("pi32", "registre"), ("pi51", "registre")}
+        # en VLAN70 x3 (D11 : un nœud n'est adressé qu'en VLAN10) ; lot D : DNS UDP et TCP x4 (nœuds et poste),
+        # temps x3.
+        self.assertEqual(len(rouges), 24)
+        self.assertTrue({("poste-admin", "registre"), ("pi31", "registre"), ("pi32", "registre"), ("pi51", "registre"),
+                         ("pi31", "dns"), ("pi31", "temps")}
                         <= {(l["from"], l["to"]) for l in rouges})
 
     def test_matrice_de_flux(self):
@@ -253,14 +255,10 @@ class TestGeneration(unittest.TestCase):
     def test_hotes_dns(self):
         # Résolveur local (lot D) : noms générés depuis NetBox, déposés pour le service qui les demande.
         m = copy.deepcopy(self.m)
-        m["services"]["essai-dns"] = {
-            "cluster": "infra", "description": "essai", "source": "configurations/conteneurs/dns",
-            "chemin": "dns", "classe": "A", "hotes_dns": "hotes/sii.hosts", "ip": {"vlan70": "192.168.70.53/24"},
-            "compose": {"service": "dns", "image": "essai:1.0", "container_name": "dns", "restart": "unless-stopped"}}
-        self.assertEqual(valider(m)[0], [])
-        f = generer(m)
+        self.assertEqual(m["services"]["dns"]["hotes_dns"], "hotes/sii.hosts")
+        f = self.f
         hotes = f["pi51/dns/hotes/sii.hosts"].splitlines()
-        for ligne in ("192.168.10.10 pi31", "192.168.70.20 registre", "192.168.70.53 essai-dns",
+        for ligne in ("192.168.10.10 pi31", "192.168.70.20 registre", "192.168.70.53 dns", "192.168.70.123 temps",
                       "192.168.10.251 coeur-sii",
                       "192.168.20.20 api-rincage-vlan20 api-rincage",  # plusieurs adresses : nom seul sur la première
                       "192.168.30.20 api-rincage-vlan30",
@@ -269,7 +267,7 @@ class TestGeneration(unittest.TestCase):
             self.assertIn(ligne, hotes)
         self.assertEqual(len({l.split()[0] for l in hotes[1:]}), len(hotes) - 1)  # une ligne par adresse
         self.assertNotIn("pi31/dns/hotes/sii.hosts", f)  # seulement sur les nœuds du service
-        m["services"]["essai-dns"]["hotes_dns"] = "../sii.hosts"
+        m["services"]["dns"]["hotes_dns"] = "../sii.hosts"
         self.assertTrue(any("hotes_dns" in e for e in valider(m)[0]))
 
     def test_service_publie_sur_l_hote(self):
@@ -341,7 +339,7 @@ class TestDerive(unittest.TestCase):
         self.assertEqual(self.ecarts(), ["pi31 : conteneur test-opcua-srv présent mais absent du modèle"])
 
     def test_mauvaise_ip_et_mauvais_dossier(self):
-        ct = self.c["pi51"]["inspect"][0]
+        ct = next(c for c in self.c["pi51"]["inspect"] if c["Name"] == "/donnees-vlan-20")
         ct["NetworkSettings"]["Networks"]["vlan20"]["IPAMConfig"]["IPv4Address"] = "192.168.20.99"
         ct["Config"]["Labels"]["com.docker.compose.project.working_dir"] = "/home/pi51/donnees/serveur/donnees-vlan-20"
         e = self.ecarts()
