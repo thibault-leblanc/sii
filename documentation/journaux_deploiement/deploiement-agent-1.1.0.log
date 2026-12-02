@@ -1,0 +1,308 @@
+
+PLAY [Fichiers des nœuds] ******************************************************
+
+TASK [Liste des fichiers générés du nœud] **************************************
+ok: [pi51 -> localhost]
+ok: [pi32 -> localhost]
+ok: [pi31 -> localhost]
+
+TASK [Dossiers] ****************************************************************
+ok: [pi51] => (item=registre)
+ok: [pi51] => (item=donnees-vlan-20)
+ok: [pi51] => (item=donnees-vlan-30)
+ok: [pi51] => (item=agent-sync/sync-vlan-30)
+ok: [pi32] => (item=api/rincage)
+ok: [pi31] => (item=api/rincage)
+ok: [pi51] => (item=agent-sync/sync-vlan-20)
+ok: [pi51] => (item=scada)
+ok: [pi51] => (item=scada/appdata)
+ok: [pi32] => (item=simulation/rincage)
+ok: [pi31] => (item=simulation/rincage)
+ok: [pi32] => (item=ha-cluster)
+ok: [pi31] => (item=ha-cluster)
+
+TASK [Fichiers (l'ancienne version est gardée à côté, horodatée)] **************
+ok: [pi51] => (item=creation_vlan.sh)
+ok: [pi51] => (item=99-pi51-netplan.yaml)
+ok: [pi51] => (item=registre/docker-compose.yml)
+ok: [pi32] => (item=creation_vlan.sh)
+ok: [pi51] => (item=donnees-vlan-20/docker-compose.yml)
+ok: [pi31] => (item=creation_vlan.sh)
+ok: [pi51] => (item=donnees-vlan-30/docker-compose.yml)
+ok: [pi51] => (item=agent-sync/sync-vlan-30/docker-compose.yml)
+ok: [pi51] => (item=agent-sync/sync-vlan-20/docker-compose.yml)
+ok: [pi51] => (item=scada/docker-compose.yml)
+ok: [pi32] => (item=config_cluster.json)
+ok: [pi31] => (item=config_cluster.json)
+ok: [pi32] => (item=99-pi32-netplan.yaml)
+ok: [pi31] => (item=99-pi31-netplan.yaml)
+ok: [pi32] => (item=api/rincage/config_api.json)
+ok: [pi31] => (item=api/rincage/config_api.json)
+changed: [pi32] => (item=api/rincage/docker-compose.yml)
+changed: [pi31] => (item=api/rincage/docker-compose.yml)
+ok: [pi32] => (item=simulation/rincage/config_simu.json)
+ok: [pi31] => (item=simulation/rincage/config_simu.json)
+ok: [pi32] => (item=simulation/rincage/docker-compose.yml)
+ok: [pi31] => (item=simulation/rincage/docker-compose.yml)
+ok: [pi32] => (item=ha-cluster/docker-compose.yml)
+ok: [pi31] => (item=ha-cluster/docker-compose.yml)
+
+TASK [Amorçage (déposé seulement si absent, jamais écrasé)] ********************
+skipping: [pi31]
+skipping: [pi32]
+ok: [pi51] => (item=scada/appdata/mysettings.json)
+ok: [pi51] => (item=scada/appdata/project.fuxap.db)
+ok: [pi51] => (item=scada/appdata/settings.js)
+
+TASK [Secrets (.env) présents : jamais créés ni écrasés] ***********************
+skipping: [pi31]
+skipping: [pi32]
+ok: [pi51] => (item=donnees-vlan-20/.env)
+ok: [pi51] => (item=donnees-vlan-30/.env)
+
+TASK [Arrêt si un .env manque] *************************************************
+ok: [pi51]
+ok: [pi31]
+ok: [pi32]
+
+PLAY [Services simples (A) et persistants (B)] *********************************
+
+TASK [Services] ****************************************************************
+skipping: [pi31]
+skipping: [pi32]
+included: /home/pi51/sii/ansible/taches/service.yml for pi51 => (item=donnees-vlan-20)
+included: /home/pi51/sii/ansible/taches/service.yml for pi51 => (item=donnees-vlan-30)
+included: /home/pi51/sii/ansible/taches/service.yml for pi51 => (item=registre)
+included: /home/pi51/sii/ansible/taches/service.yml for pi51 => (item=scada)
+included: /home/pi51/sii/ansible/taches/service.yml for pi51 => (item=sync-vlan-20)
+included: /home/pi51/sii/ansible/taches/service.yml for pi51 => (item=sync-vlan-30)
+
+TASK [donnees-vlan-20 : image tirée du registre si absente] ********************
+ok: [pi51]
+
+TASK [donnees-vlan-20 : changement prévu ?] ************************************
+ok: [pi51]
+
+TASK [donnees-vlan-20 : dossier des sauvegardes] *******************************
+skipping: [pi51]
+
+TASK [donnees-vlan-20 : archive ~/sauvegardes/donnees-vlan-20-20261202T211849Z.tgz] ***
+skipping: [pi51]
+
+TASK [donnees-vlan-20 : up -d] *************************************************
+skipping: [pi51]
+
+TASK [donnees-vlan-30 : image tirée du registre si absente] ********************
+ok: [pi51]
+
+TASK [donnees-vlan-30 : changement prévu ?] ************************************
+ok: [pi51]
+
+TASK [donnees-vlan-30 : dossier des sauvegardes] *******************************
+skipping: [pi51]
+
+TASK [donnees-vlan-30 : archive ~/sauvegardes/donnees-vlan-30-20261202T211850Z.tgz] ***
+skipping: [pi51]
+
+TASK [donnees-vlan-30 : up -d] *************************************************
+skipping: [pi51]
+
+TASK [registre : image tirée du registre si absente] ***************************
+ok: [pi51]
+
+TASK [registre : changement prévu ?] *******************************************
+ok: [pi51]
+
+TASK [registre : dossier des sauvegardes] **************************************
+skipping: [pi51]
+
+TASK [registre : archive ~/sauvegardes/registre-20261202T211851Z.tgz] **********
+skipping: [pi51]
+
+TASK [registre : up -d] ********************************************************
+skipping: [pi51]
+
+TASK [scada : image tirée du registre si absente] ******************************
+ok: [pi51]
+
+TASK [scada : changement prévu ?] **********************************************
+ok: [pi51]
+
+TASK [scada : dossier des sauvegardes] *****************************************
+skipping: [pi51]
+
+TASK [scada : archive ~/sauvegardes/scada-20261202T211852Z.tgz] ****************
+skipping: [pi51]
+
+TASK [scada : up -d] ***********************************************************
+skipping: [pi51]
+
+TASK [sync-vlan-20 : image tirée du registre si absente] ***********************
+ok: [pi51]
+
+TASK [sync-vlan-20 : changement prévu ?] ***************************************
+ok: [pi51]
+
+TASK [sync-vlan-20 : dossier des sauvegardes] **********************************
+skipping: [pi51]
+
+TASK [sync-vlan-20 : archive ~/sauvegardes/sync-vlan-20-20261202T211853Z.tgz] ***
+skipping: [pi51]
+
+TASK [sync-vlan-20 : up -d] ****************************************************
+skipping: [pi51]
+
+TASK [sync-vlan-30 : image tirée du registre si absente] ***********************
+ok: [pi51]
+
+TASK [sync-vlan-30 : changement prévu ?] ***************************************
+ok: [pi51]
+
+TASK [sync-vlan-30 : dossier des sauvegardes] **********************************
+skipping: [pi51]
+
+TASK [sync-vlan-30 : archive ~/sauvegardes/sync-vlan-30-20261202T211854Z.tgz] ***
+skipping: [pi51]
+
+TASK [sync-vlan-30 : up -d] ****************************************************
+skipping: [pi51]
+
+PLAY [Services en haute disponibilité (C), procédure HA] ***********************
+
+TASK [Deux membres] ************************************************************
+ok: [pi31]
+
+TASK [État (porte la VIP ?)] ***************************************************
+ok: [pi31]
+ok: [pi32]
+
+TASK [Agent HA en marche] ******************************************************
+ok: [pi32]
+ok: [pi31]
+
+TASK [Images absentes tirées du registre] **************************************
+ok: [pi32]
+ok: [pi31]
+
+TASK [Changement prévu (services HA, agent)] ***********************************
+ok: [pi32]
+ok: [pi31]
+
+TASK [Synthèse] ****************************************************************
+ok: [pi31]
+ok: [pi32]
+
+TASK [Un seul maître] **********************************************************
+ok: [pi31]
+
+TASK [Rien à déployer en HA] ***************************************************
+ok: [pi31] => {
+    "msg": "Maître pi31 ; changement prévu, procédure HA"
+}
+
+TASK [Fin (aucun changement, ou simulation)] ***********************************
+skipping: [pi31]
+
+TASK [Passif d'abord] **********************************************************
+included: /home/pi51/sii/ansible/taches/passif.yml for pi31, pi32
+
+TASK [pi32 : create des services HA] *******************************************
+skipping: [pi31]
+ok: [pi32]
+
+TASK [pi32 : agent HA (up -d)] *************************************************
+skipping: [pi31]
+changed: [pi32]
+
+TASK [pi32 : démarrage de l'agent (état transitoire FAULT puis BACKUP)] ********
+skipping: [pi31]
+ok: [pi32]
+
+TASK [pi32 : reste passif (pas de VIP, services HA arrêtés, agent en marche)] ***
+skipping: [pi31]
+ok: [pi32]
+
+TASK [Bascule vers le passif] **************************************************
+included: /home/pi51/sii/ansible/taches/bascule.yml for pi31, pi32
+
+TASK [pi31 : arrêt de l'agent HA] **********************************************
+skipping: [pi32]
+changed: [pi31]
+
+TASK [pi32 : VIP et services HA démarrés] **************************************
+skipping: [pi31]
+FAILED - RETRYING: [pi32]: pi32 : VIP et services HA démarrés (23 retries left).
+FAILED - RETRYING: [pi32]: pi32 : VIP et services HA démarrés (22 retries left).
+ok: [pi32]
+
+TASK [pi31 : plus de VIP ni de service HA] *************************************
+skipping: [pi32]
+ok: [pi31]
+
+TASK [Ancien maître] ***********************************************************
+included: /home/pi51/sii/ansible/taches/passif.yml for pi31, pi32
+
+TASK [pi31 : create des services HA] *******************************************
+skipping: [pi32]
+ok: [pi31]
+
+TASK [pi31 : agent HA (up -d)] *************************************************
+skipping: [pi32]
+changed: [pi31]
+
+TASK [pi31 : démarrage de l'agent (état transitoire FAULT puis BACKUP)] ********
+skipping: [pi32]
+ok: [pi31]
+
+TASK [pi31 : reste passif (pas de VIP, services HA arrêtés, agent en marche)] ***
+skipping: [pi32]
+ok: [pi31]
+
+TASK [Bascule vers le maître nominal] ******************************************
+included: /home/pi51/sii/ansible/taches/bascule.yml for pi31, pi32
+
+TASK [pi32 : arrêt de l'agent HA] **********************************************
+skipping: [pi31]
+changed: [pi32]
+
+TASK [pi31 : VIP et services HA démarrés] **************************************
+skipping: [pi32]
+FAILED - RETRYING: [pi31]: pi31 : VIP et services HA démarrés (23 retries left).
+FAILED - RETRYING: [pi31]: pi31 : VIP et services HA démarrés (22 retries left).
+FAILED - RETRYING: [pi31]: pi31 : VIP et services HA démarrés (21 retries left).
+FAILED - RETRYING: [pi31]: pi31 : VIP et services HA démarrés (20 retries left).
+FAILED - RETRYING: [pi31]: pi31 : VIP et services HA démarrés (19 retries left).
+FAILED - RETRYING: [pi31]: pi31 : VIP et services HA démarrés (18 retries left).
+FAILED - RETRYING: [pi31]: pi31 : VIP et services HA démarrés (17 retries left).
+FAILED - RETRYING: [pi31]: pi31 : VIP et services HA démarrés (16 retries left).
+FAILED - RETRYING: [pi31]: pi31 : VIP et services HA démarrés (15 retries left).
+FAILED - RETRYING: [pi31]: pi31 : VIP et services HA démarrés (14 retries left).
+FAILED - RETRYING: [pi31]: pi31 : VIP et services HA démarrés (13 retries left).
+FAILED - RETRYING: [pi31]: pi31 : VIP et services HA démarrés (12 retries left).
+FAILED - RETRYING: [pi31]: pi31 : VIP et services HA démarrés (11 retries left).
+FAILED - RETRYING: [pi31]: pi31 : VIP et services HA démarrés (10 retries left).
+FAILED - RETRYING: [pi31]: pi31 : VIP et services HA démarrés (9 retries left).
+FAILED - RETRYING: [pi31]: pi31 : VIP et services HA démarrés (8 retries left).
+FAILED - RETRYING: [pi31]: pi31 : VIP et services HA démarrés (7 retries left).
+FAILED - RETRYING: [pi31]: pi31 : VIP et services HA démarrés (6 retries left).
+FAILED - RETRYING: [pi31]: pi31 : VIP et services HA démarrés (5 retries left).
+FAILED - RETRYING: [pi31]: pi31 : VIP et services HA démarrés (4 retries left).
+FAILED - RETRYING: [pi31]: pi31 : VIP et services HA démarrés (3 retries left).
+FAILED - RETRYING: [pi31]: pi31 : VIP et services HA démarrés (2 retries left).
+FAILED - RETRYING: [pi31]: pi31 : VIP et services HA démarrés (1 retries left).
+FAILED - RETRYING: [pi31]: pi31 : VIP et services HA démarrés (0 retries left).
+[ERROR]: Task failed: Module failed: The command exited with a non-zero return code.
+Origin: /home/pi51/sii/ansible/taches/bascule.yml:8:3
+
+6   when: inventory_hostname == depart
+7
+8 - name: "{{ arrivee }} : VIP et services HA démarrés"
+    ^ column 3
+
+fatal: [pi31]: FAILED! => {"attempts": 24, "changed": false, "changed_when_result": false, "cmd": "ip -4 -o addr show dev eth0.10 | grep -qw 192.168.10.251 && [ -n \"$(docker ps -q -f name=^api-rincage$ -f status=running)\" ] && [ -n \"$(docker ps -q -f name=^sim-rincage$ -f status=running)\" ] ", "delta": "0:00:00.151832", "end": "2026-12-02 22:24:21.532413", "msg": "The command exited with a non-zero return code.", "rc": 1, "start": "2026-12-02 22:24:21.380581", "stderr": "", "stderr_lines": [], "stdout": "", "stdout_lines": []}
+
+PLAY RECAP *********************************************************************
+pi31                       : ok=22   changed=3    unreachable=0    failed=1    skipped=9    rescued=0    ignored=0   
+pi32                       : ok=19   changed=3    unreachable=0    failed=0    skipped=10   rescued=0    ignored=0   
+pi51                       : ok=24   changed=0    unreachable=0    failed=0    skipped=18   rescued=0    ignored=0   
+
