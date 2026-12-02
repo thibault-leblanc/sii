@@ -7,7 +7,7 @@
 | Public | agents Claude Code (VS Code, poste d'administration) et administrateur |
 | Règles permanentes | `CLAUDE.md` à la racine : elles priment sur ce document |
 | Cible | `documentation/architecture_reference.md` |
-| Statut | lots 0, S, A, R et V faits ; prochains : déplacement du registre (VLAN70), puis B (journal d'exploitation) |
+| Statut | lots 0, S, A, R et V faits ; registre en conteneur `.70.20` (étape préalable du lot B) ; prochain : lot B (journal d'exploitation) |
 
 ## 1. Objectif et architecture cible
 

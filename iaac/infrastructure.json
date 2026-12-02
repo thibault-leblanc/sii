@@ -319,8 +319,7 @@
           "type": "virtuelle",
           "mode": "access",
           "vlan_id": "VLAN70",
-          "parent": "eth0",
-          "ip": "192.168.70.10/24"
+          "parent": "eth0"
         }
       },
       "ports": {
@@ -393,8 +392,7 @@
           "type": "virtuelle",
           "mode": "access",
           "vlan_id": "VLAN70",
-          "parent": "eth0",
-          "ip": "192.168.70.11/24"
+          "parent": "eth0"
         }
       },
       "ports": {
@@ -485,8 +483,7 @@
           "type": "virtuelle",
           "mode": "access",
           "vlan_id": "VLAN70",
-          "parent": "eth0",
-          "ip": "192.168.70.12/24"
+          "parent": "eth0"
         }
       },
       "ports": {

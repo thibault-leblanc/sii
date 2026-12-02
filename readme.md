@@ -29,14 +29,14 @@ L'infrastructure est décrite dans **NetBox (source de vérité)** ; tous les fi
 | Cluster | Nœuds | Services | Rôle |
 |---|---|---|---|
 | `fonctionnel` | pi31 (maître nominal), pi32 | automate `api-rincage`, simulateur `sim-rincage`, agent HA | Le procédé, en haute disponibilité (VRRP) |
-| `infra` | pi51 | FTP et agents rsync par VLAN, registre d'images (192.168.70.12:5000) | Source unique des données, répliquées vers le cluster fonctionnel ; images versionnées |
+| `infra` | pi51 | FTP et agents rsync par VLAN, registre d'images (conteneur 192.168.70.20:5000) | Source unique des données, répliquées vers le cluster fonctionnel ; images versionnées |
 | `conduite` | pi51 (pi52 à venir) | SCADA FUXA | Conduite du procédé (IHM web http://192.168.30.10:1881) |
 
 Chaîne de conduite : **SCADA → OPC-UA → automate → Modbus TCP → simulateur** (et retour des mesures).
 
-Les VLAN 40 à 70 sont les zones de la cible (`documentation/architecture_reference.md`, §3) : créées sur le pare-feu
-et le commutateur, les Pi y sont raccordés (192.168.70.10 à .12 ; réseaux de conteneurs `vlan40` et `vlan50` sur
-pi51) ; aucun service n'y est encore déplacé.
+Les VLAN 40 à 70 sont les zones de la cible (`documentation/architecture_reference.md`, §3) : chaque service y
+aura son propre conteneur et sa propre adresse (D11) ; les Pi n'y sont que le support (adressés en VLAN10
+seulement). Premier service déplacé : le registre, en 192.168.70.20 (2026-12-02).
 
 ## Plan du dépôt
 
