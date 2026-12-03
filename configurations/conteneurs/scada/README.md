@@ -61,7 +61,8 @@ python tests/plateforme/verifier_chaine_scada.py --marche   # + commande « Marc
   `~/scada/appdata`.
 - Données persistantes, sauvegarde, restauration : `~/scada/appdata`, amorcé depuis `donnees/` s'il est absent,
   jamais écrasé ; sauvegardé par Ansible avant toute recréation (`~/sauvegardes/scada-<date>.tgz`), restauré en
-  extrayant l'archive, conteneur arrêté. Sauvegarde hors de pi51 : lot D.
+  extrayant l'archive, conteneur arrêté. Copie hors de pi51 :
+  `configurations/sauvegarder.sh` (lot D, D4).
 - Dépendances, et comportement si elles manquent : automate absent, valeurs figées et connexion en défaut dans
   l'IHM ; le procédé continue.
 - Santé : http://192.168.30.10:1881 répond ; `verifier_chaine_scada.py`.

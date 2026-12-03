@@ -15,8 +15,8 @@ fiche. Le compose est généré depuis NetBox (`configurations/machines/pi51/reg
   leur adresse VLAN10, par le pare-feu), déclarés dans NetBox. Conteneur à sa propre adresse `192.168.70.20` (macvlan
   `vlan70`, D11) ; un nœud ne joint pas ses propres conteneurs macvlan en direct, pi51 passe aussi par le pare-feu.
 - Données produites et consommées : images, dans `~/registre/data` sur pi51.
-- Données persistantes, sauvegarde, restauration : `~/registre/data` ; sauvegarde hors de pi51 à mettre en place
-  (lot D). Une archive `.tar` des images de base est gardée hors git pour reconstruire pi51 (lot B).
+- Données persistantes, sauvegarde, restauration : `~/registre/data` ; copié chaque jour hors de pi51 par
+  `configurations/sauvegarder.sh` (lot D, D4), restauration essayée par `--verifier`. Une archive `.tar` des images de base est gardée hors git pour reconstruire pi51 (lot B).
 - Dépendances, et comportement si elles manquent : aucune en exécution. Registre arrêté : les conteneurs en marche
   ne sont pas touchés ; seuls les tirages échouent.
 - Santé : `curl http://192.168.70.20:5000/v2/_catalog` répond.

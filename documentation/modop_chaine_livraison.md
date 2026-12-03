@@ -271,7 +271,7 @@ multi-nœuds ; schémas réels (Physique, Logique) mis à jour à chaque étape.
 | D1. DNS | Conteneur `dns` en `192.168.70.53` (dnsmasq) : noms de la plateforme générés depuis NetBox (`sii.internal`), autres noms relayés au résolveur du pare-feu (`.70.1`) | **Déployé** le 2026-12-02 (migration `2026-12-02_services_base.py`, image `sii/dns:1.0.0`) | Donné le 2026-12-02 (23:00 UTC) |
 | D2. Temps | Conteneur `temps` en `192.168.70.123` (chrony sans réglage de l'horloge de l'hôte) : source le pare-feu, strate 10 sans source | **Déployé** le 2026-12-02 (même migration ; image `sii/temps:1.0.0`) | Idem |
 | D3. Clients | Nœuds : résolveurs `192.168.70.53` puis `192.168.10.1` en secours (`dns` dans NetBox, netplan par `netplan try`, nœud passif d'abord) ; chrony : source `192.168.70.123` (`socle.yml`), sources Ubuntu retirées | **Fait** le 2026-12-02 : migration `2026-12-02_resolveurs_locaux.py`, netplan des trois nœuds, `socle.yml` (fichier Ubuntu renommé, pas supprimé) | Donné le 2026-12-02 (23:00 UTC) |
-| D4. Sauvegardes | Registre, SCADA, FTP, dépôt git de pi51, export NetBox : copie hors de pi51, restauration essayée | À décider : destination (poste, pi31 ou pi32, support dédié), fréquence | Décision d'architecture |
+| D4. Sauvegardes | Registre, SCADA, FTP, dépôt git de pi51, base NetBox : copie hors de pi51, restauration essayée | **Fait** le 2026-12-03 : `configurations/sauvegarder.sh` depuis le poste, 7 copies gardées, essai `--verifier` acquis ; lancement quotidien par une tâche planifiée du poste | Donné le 2026-12-03 |
 | D5. Paquets | Tous les paquets d'une réinstallation disponibles sans internet : conteneur `paquets` en VLAN70 (dépôt apt statique alimenté par le sas), ou copie depuis les caches (fait pour E15) | À décider : contenu et forme | Décision d'architecture |
 | D6. Ansible et dépôt (E16) | Ansible (`.70.50`) et dépôt git (`.70.40`) en conteneurs du VLAN70, hors de l'hôte pi51 | Proposé | Décision d'architecture (recoupe le lot E) |
 
@@ -279,16 +279,16 @@ multi-nœuds ; schémas réels (Physique, Logique) mis à jour à chaque étape.
 
 | # | Point | Décision attendue |
 |---|---|---|
-| O1 | D4, sauvegardes hors de pi51 | Destination (poste, pi31 ou pi32, support dédié) et fréquence |
+| O1 | D4, sauvegardes hors de pi51 | **Fait** le 2026-12-03 : poste (`D:\Documents\Cyber\sauvegardes\plateforme`), quotidienne ; un disque USB pourra servir de destination (paramètre du script) |
 | O2 | D5, paquets d'une réinstallation | Dépôt `paquets` en conteneur ou copie des caches ; contenu |
 | O3 | D6, Ansible et dépôt git en conteneurs (E16) | Oui ou non, et lien avec le lot E |
-| O4 | Domaine `sii.internal` (réservé à l'usage privé) | Le garder ou en choisir un autre |
+| O4 | Domaine `sii.internal` (réservé à l'usage privé) | **Gardé** (2026-12-03) |
 | O5 | Paquets copiés dans `~/maj-e15` (pi31, pi32, pi51) | Suppression |
 | O6 | ~82 paquets Ubuntu non alignés par nœud (E15 hors Docker et noyau) | Avec D5 |
-| O7 | `50-cloud-init.yaml` résiduel sur pi32 et pi51 (surchargé, sans effet) | Suppression |
-| O8 | Alimentation de pi51 (sous-tension du 2026-12-02) | Vérification par l'administrateur |
+| O7 | `50-cloud-init.yaml` résiduel sur pi32 et pi51 (surchargé, sans effet) | **Fait** le 2026-12-03 : déplacé dans `/root/50-cloud-init.yaml.avant-o7` ; configuration générée identique, rien à appliquer |
+| O8 | Alimentation de pi51 (sous-tension du 2026-12-02) | **Clos** le 2026-12-03 : rien de faible selon l'administrateur ; `throttled=0x0`, 5,11 V, aucune sous-tension depuis le démarrage |
 | O9 | Source de temps sans internet (horloge RTC de pi51, GPS) | Avant le lot F |
-| O10 | Renvoi du domaine `sii.internal` vers `192.168.70.53` dans le résolveur de pfSense (Domain Overrides) : après une panne de `dns`, `systemd-resolved` reste sur le secours `192.168.10.1`, qui ignore les noms de la plateforme | Surcharge saisie le 2026-12-02 ; **pas encore effective** (pfSense répond NXDOMAIN depuis la racine) : vérifier qu'elle est appliquée |
+| O10 | Renvoi du domaine `sii.internal` vers `192.168.70.53` dans le résolveur de pfSense (Domain Overrides) : après une panne de `dns`, `systemd-resolved` reste sur le secours `192.168.10.1`, qui ignore les noms de la plateforme | **Fait** le 2026-12-03 : `dig @192.168.10.1 registre.sii.internal` donne `192.168.70.20` depuis les trois nœuds |
 | O11 | Règles pfSense du lot D à resserrer : règles NTP en TCP inutiles (NTP est en UDP) ; règles UDP sur tous les ports au lieu de 53 et 123 | **Fait** le 2026-12-02 (vérifié depuis les nœuds) |
 
 Le lien `vers_iaac.py` → GitHub est reporté au lot E (pas d'interface web sur le dépôt nu). Les images tierces sont

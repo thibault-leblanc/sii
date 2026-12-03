@@ -36,6 +36,21 @@ Les versions des images de base et des dépendances sont figées (audit R2, R4).
 `.dockerignore` : les anciennes images `.tar` ne doivent jamais entrer dans une image.
 Déploiement d'une image : nom versionné dans NetBox, puis `docker compose pull` et `up -d` (ou procédure HA du modop, §5).
 
+## Sauvegarder les données (hors de pi51)
+
+`sauvegarder.sh`, lancé depuis le poste (Git Bash), copie le registre, le SCADA, les dépôts FTP et le dépôt git de
+pi51, et la base NetBox du poste, dans `D:\Documents\Cyber\sauvegardes\plateforme\<date>Z\` (hors git, sommes de
+contrôle ; les 7 dernières sont gardées). Sans `sudo` (registre lu par `docker exec`). Environ 800 Mo, 2 minutes.
+
+```sh
+sh configurations/sauvegarder.sh [destination]             # sauvegarde
+sh configurations/sauvegarder.sh --verifier <sauvegarde>   # essai de restauration sur le poste
+```
+
+L'essai de restauration relance le registre copié sur Docker Desktop et en tire une image, clone le dépôt git
+copié, et contrôle les fichiers et le vidage NetBox. Restaurer sur pi51 : service arrêté, extraire l'archive à sa
+place (`registre.tgz` dans `~/registre/data`, en root ; `pi51.tgz` dans `~`), relancer.
+
 ## Essais et archives
 
 - `conteneurs/scada-dev/` : instance FUXA de développement du poste d'administration, gardée pour des essais (ce
