@@ -2,7 +2,7 @@
 name: temps
 services:
   temps:
-    image: 192.168.70.20:5000/sii/temps:1.0.0
+    image: 192.168.70.20:5000/sii/temps:1.0.1
     container_name: temps
     restart: unless-stopped
     networks:

@@ -35,7 +35,7 @@
 | `scada` (conduite) | `~/scada` | 192.168.30.10 | Docker, toujours | `192.168.70.20:5000/sii/scada-fuxa:1.3.3-1` |
 | `sync-vlan-20` (infra) | `~/agent-sync/sync-vlan-20` | 192.168.20.31 | Docker, toujours | `192.168.70.20:5000/sii/agent-sync:1.0.0` |
 | `sync-vlan-30` (infra) | `~/agent-sync/sync-vlan-30` | 192.168.30.31 | Docker, toujours | `192.168.70.20:5000/sii/agent-sync:1.0.0` |
-| `temps` (infra) | `~/temps` | 192.168.70.123 | Docker, toujours | `192.168.70.20:5000/sii/temps:1.0.0` |
+| `temps` (infra) | `~/temps` | 192.168.70.123 | Docker, toujours | `192.168.70.20:5000/sii/temps:1.0.1` |
 
 ## Fichiers de ce dossier
 
