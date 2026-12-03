@@ -291,6 +291,7 @@ multi-nœuds ; schémas réels (Physique, Logique) mis à jour à chaque étape.
 | O10 | Renvoi du domaine `sii.internal` vers `192.168.70.53` dans le résolveur de pfSense (Domain Overrides) : après une panne de `dns`, `systemd-resolved` reste sur le secours `192.168.10.1`, qui ignore les noms de la plateforme | **Fait** le 2026-12-03 : `dig @192.168.10.1 registre.sii.internal` donne `192.168.70.20` depuis les trois nœuds |
 | O11 | Règles pfSense du lot D à resserrer : règles NTP en TCP inutiles (NTP est en UDP) ; règles UDP sur tous les ports au lieu de 53 et 123 | **Fait** le 2026-12-02 (vérifié depuis les nœuds) |
 | O12 | Sauvegardes au sein de la plateforme (service dédié, disque dédié sur pi51 ou autre) en plus de la copie du poste | À étudier par l'administrateur (2026-12-03) |
+| O13 | Redémarrage après coupure de courant : `temps` doit démarrer malgré un fichier PID résiduel ; nœuds sans RTC à recaler ; renvoi `sii.internal` à rétablir dans pfSense ; pi31 maître nominal ; pare-feu à rallumer seul (BIOS) | Correctifs proposés (2026-12-03) |
 
 **Pause du 2026-12-03 (14:45 UTC), état pour la reprise** :
 - `main` : D1 à D4 et O1, O4, O7, O8, O10. Branche `lot-d/paquets` (poussée sur origin et plateforme, pi51
@@ -298,6 +299,9 @@ multi-nœuds ; schémas réels (Physique, Logique) mis à jour à chaque étape.
 - Prochaines étapes, chacune avec l'accord de l'administrateur : `socle.yml` (sources apt locales, Docker bloqué),
   pi32 d'abord ; O6 (141 paquets, noyau 1024, redémarrages : pi32, pi51, puis bascule pour pi31) ; O5 après O6 ;
   O3 ensuite (décision d'architecture).
+- Coupure de courant du 2026-12-03 (pare-feu et Pi) : heure des nœuds au 27 juillet (pas de RTC), `temps` bloqué
+  par son fichier PID, renvoi `sii.internal` absent du pare-feu, pi32 maître, procédé à l'arrêt (journal). À traiter
+  avant la reprise (O13).
 - Avant de reprendre : contrôles du §4 (référence), dernières entrées du journal. Le dépôt `paquets` contient les
   index du 2026-12-03 : relancer `remplir.py` si la reprise est éloignée (index périmés, paquets plus récents).
 
