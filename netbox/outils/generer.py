@@ -399,6 +399,11 @@ def inventaire(m):
                     if p["proto"] == "udp" and 123 in ports_explicites(p["ports"]) for ip in ips_de(m, snom)})
     if temps:
         variables["serveurs_temps"] = temps
+    # Dépôt de paquets des nœuds (lot D, D5) : service qui expose le port `apt` (HTTP).
+    depots = sorted(str(ip.ip) for snom, s in services.items() if "apt" in (s.get("ports") or {})
+                    for ip in ips_de(m, snom))
+    if depots:
+        variables["depot_paquets"] = depots[0]
     if variables:
         doc["all"]["vars"] = variables
     fichiers["hosts.yml"] = ecrire_yaml(doc, entete=ENTETE)

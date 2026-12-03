@@ -27,6 +27,8 @@ Règles d'un script de migration :
 | `2026-12-02_agent_ha_1_1_1.py` | Lot C : agent HA 1.1.1, arrêt des services attendu à l'arrêt de l'agent (`--retour` : 1.1.0). |
 | `2026-12-02_services_base.py` | Lot D, D1 et D2 : services `dns` (`.70.53`) et `temps` (`.70.123`) en VLAN70, flux des nœuds et vers le pare-feu (`--retour` : retrait). |
 | `2026-12-02_resolveurs_locaux.py` | Lot D, D3 : résolveurs des nœuds `192.168.70.53` puis `192.168.10.1` (`--retour` : `1.1.1.1`, `8.8.8.8`). |
+| `2026-12-03_paquets.py` | Lot D, D5 : service `paquets` (`.70.80`, classe B), dépôt de paquets local, port `apt` TCP 80 pour les nœuds (`--retour` : retrait). |
+| `2026-12-03_temps_1_0_1.py` | Lot D, O13 : serveur de temps 1.0.1, fichier PID résiduel retiré au démarrage (`--retour` : 1.0.0). |
 
 Les changements ponctuels (une description, une IP) peuvent se faire dans l'interface de NetBox, suivis de
 `synchro.py`.

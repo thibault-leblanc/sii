@@ -494,6 +494,31 @@ services:
       network_mode: host
       container_name: ha-cluster
       stop_grace_period: 30s
+  paquets:
+    cluster: infra
+    description: Dépôt de paquets local (miroir partiel signé d'Ubuntu et de Docker), rempli depuis le poste
+    source: configurations/conteneurs/paquets
+    chemin: paquets
+    classe: B
+    ip:
+      vlan70: 192.168.70.80/24
+    compose:
+      image: 192.168.70.20:5000/sii/paquets:1.0.0
+      restart: unless-stopped
+      service: paquets
+      volumes:
+      - ./depot:/depot:ro
+      container_name: paquets
+    ports:
+      apt:
+        proto: tcp
+        ports:
+        - 80
+        clients:
+        - pi31
+        - pi32
+        - pi51
+        description: Paquets Ubuntu et Docker des nœuds (apt, HTTP)
   registre:
     cluster: infra
     description: Registre d'images local (HTTP, sans authentification jusqu'à la GIA)
@@ -618,7 +643,7 @@ services:
     ip:
       vlan70: 192.168.70.123/24
     compose:
-      image: 192.168.70.20:5000/sii/temps:1.0.0
+      image: 192.168.70.20:5000/sii/temps:1.0.1
       restart: unless-stopped
       service: temps
       container_name: temps

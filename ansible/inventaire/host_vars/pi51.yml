@@ -19,6 +19,11 @@ services:
   env: true
   sauvegarde:
   - /home/pi51/donnees/vlan30
+- nom: paquets
+  chemin: paquets
+  classe: B
+  env: false
+  sauvegarde: []
 - nom: registre
   chemin: registre
   classe: B

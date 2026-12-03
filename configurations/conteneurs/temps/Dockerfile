@@ -8,4 +8,6 @@ COPY chrony.conf /etc/chrony/chrony.conf
 
 EXPOSE 123/udp
 HEALTHCHECK --interval=60s --timeout=5s CMD chronyc -n tracking >/dev/null || exit 1
-ENTRYPOINT ["chronyd", "-d", "-x", "-f", "/etc/chrony/chrony.conf"]
+# Fichier PID retiré au démarrage : après un arrêt brutal (coupure de courant), il reste dans le conteneur et chronyd
+# refuse de démarrer (« Another chronyd may already be running », O13).
+ENTRYPOINT ["sh", "-c", "rm -f /run/chrony/chronyd.pid && exec chronyd -d -x -f /etc/chrony/chrony.conf"]

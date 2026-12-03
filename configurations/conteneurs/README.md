@@ -13,6 +13,7 @@ Un dossier par image : code, `Dockerfile` (versions figées), `.dockerignore`, c
 | [`registre/`](registre/README.md) | **En service** | Registre d'images local, image tierce : fiche seulement |
 | [`dns/`](dns/README.md) | **En service** (lot D) | Résolveur DNS local (dnsmasq), noms générés depuis NetBox |
 | [`temps/`](temps/README.md) | **En service** (lot D) | Serveur de temps local (chrony) |
+| [`paquets/`](paquets/README.md) | **Préparé** (lot D, D5) | Dépôt de paquets local (miroir partiel signé d'Ubuntu et de Docker) |
 | [`scada-dev/`](scada-dev/README.md) | Essais | FUXA de développement du poste d'administration |
 
 Les premiers prototypes (cuve chauffée, serveur OPC-UA de test) ont été retirés du dépôt le 2026-11-24 : archive

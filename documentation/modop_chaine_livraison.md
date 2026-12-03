@@ -272,24 +272,38 @@ multi-nœuds ; schémas réels (Physique, Logique) mis à jour à chaque étape.
 | D2. Temps | Conteneur `temps` en `192.168.70.123` (chrony sans réglage de l'horloge de l'hôte) : source le pare-feu, strate 10 sans source | **Déployé** le 2026-12-02 (même migration ; image `sii/temps:1.0.0`) | Idem |
 | D3. Clients | Nœuds : résolveurs `192.168.70.53` puis `192.168.10.1` en secours (`dns` dans NetBox, netplan par `netplan try`, nœud passif d'abord) ; chrony : source `192.168.70.123` (`socle.yml`), sources Ubuntu retirées | **Fait** le 2026-12-02 : migration `2026-12-02_resolveurs_locaux.py`, netplan des trois nœuds, `socle.yml` (fichier Ubuntu renommé, pas supprimé) | Donné le 2026-12-02 (23:00 UTC) |
 | D4. Sauvegardes | Registre, SCADA, FTP, dépôt git de pi51, base NetBox : copie hors de pi51, restauration essayée | **Fait** le 2026-12-03 : `configurations/sauvegarder.sh` depuis le poste, 7 copies gardées, essai `--verifier` acquis ; lancement quotidien par une tâche planifiée du poste | Donné le 2026-12-03 |
-| D5. Paquets | Tous les paquets d'une réinstallation disponibles sans internet : conteneur `paquets` en VLAN70 (dépôt apt statique alimenté par le sas), ou copie depuis les caches (fait pour E15) | À décider : contenu et forme | Décision d'architecture |
+| D5. Paquets | Tous les paquets d'une réinstallation disponibles sans internet : conteneur `paquets` en `192.168.70.80` (miroir partiel signé d'Ubuntu et de Docker, rempli depuis le poste par `remplir.py`) | **Déployé** le 2026-12-03 (branche `lot-d/paquets`), essai depuis pi32 acquis ; sources des nœuds (`socle.yml`) et mise à jour (O6) en attente | Donné le 2026-12-03 ; fusion à accorder |
 | D6. Ansible et dépôt (E16) | Ansible (`.70.50`) et dépôt git (`.70.40`) en conteneurs du VLAN70, hors de l'hôte pi51 | Proposé | Décision d'architecture (recoupe le lot E) |
 
 **Points ouverts** (administrateur, 2026-12-02 vers 23:00 UTC : « on les fera ensuite ») :
 
 | # | Point | Décision attendue |
 |---|---|---|
-| O1 | D4, sauvegardes hors de pi51 | **Fait** le 2026-12-03 : poste (`D:\Documents\Cyber\sauvegardes\plateforme`), quotidienne ; un disque USB pourra servir de destination (paramètre du script) |
-| O2 | D5, paquets d'une réinstallation | Dépôt `paquets` en conteneur ou copie des caches ; contenu |
+| O1 | D4, sauvegardes hors de pi51 | **Fait** le 2026-12-03 : poste (`D:\Documents\Cyber\sauvegardes\plateforme`) ; un disque USB pourra servir de destination (paramètre du script). Tâche planifiée quotidienne du poste : à créer (premier essai refusé, syntaxe) |
+| O2 | D5, paquets d'une réinstallation | **Fait** le 2026-12-03 : conteneur `paquets` (`.70.80`) ; règle pfSense VLAN10 → `.70.80` TCP 80 |
 | O3 | D6, Ansible et dépôt git en conteneurs (E16) | Oui ou non, et lien avec le lot E |
 | O4 | Domaine `sii.internal` (réservé à l'usage privé) | **Gardé** (2026-12-03) |
 | O5 | Paquets copiés dans `~/maj-e15` (pi31, pi32, pi51) | Suppression |
 | O6 | ~82 paquets Ubuntu non alignés par nœud (E15 hors Docker et noyau) | Avec D5 |
 | O7 | `50-cloud-init.yaml` résiduel sur pi32 et pi51 (surchargé, sans effet) | **Fait** le 2026-12-03 : déplacé dans `/root/50-cloud-init.yaml.avant-o7` ; configuration générée identique, rien à appliquer |
 | O8 | Alimentation de pi51 (sous-tension du 2026-12-02) | **Clos** le 2026-12-03 : rien de faible selon l'administrateur ; `throttled=0x0`, 5,11 V, aucune sous-tension depuis le démarrage |
-| O9 | Source de temps sans internet (horloge RTC de pi51, GPS) | Avant le lot F |
+| O9 | Source de temps sans internet (horloge RTC de pi51, GPS) | **Reporté** (2026-12-03) : la plateforme doit fonctionner sans pile RTC, quitte à garder à terme une règle pfSense dédiée (heure d'internet). Pile RTC de pi51 plus tard |
 | O10 | Renvoi du domaine `sii.internal` vers `192.168.70.53` dans le résolveur de pfSense (Domain Overrides) : après une panne de `dns`, `systemd-resolved` reste sur le secours `192.168.10.1`, qui ignore les noms de la plateforme | **Fait** le 2026-12-03 : `dig @192.168.10.1 registre.sii.internal` donne `192.168.70.20` depuis les trois nœuds |
 | O11 | Règles pfSense du lot D à resserrer : règles NTP en TCP inutiles (NTP est en UDP) ; règles UDP sur tous les ports au lieu de 53 et 123 | **Fait** le 2026-12-02 (vérifié depuis les nœuds) |
+| O12 | Sauvegardes au sein de la plateforme (service dédié, disque dédié sur pi51 ou autre) en plus de la copie du poste | À étudier par l'administrateur (2026-12-03) |
+| O13 | Redémarrage après coupure de courant : `temps` doit démarrer malgré un fichier PID résiduel ; nœuds sans RTC à recaler ; renvoi `sii.internal` à rétablir dans pfSense ; pi31 maître nominal ; pare-feu à rallumer seul (BIOS) | **En cours** (accord du 2026-12-03) : `temps` 1.0.1 déployé, nœuds recalés. Restent : bascule vers pi31 et « Marche » (accord), renvoi `sii.internal` et BIOS du pare-feu (administrateur) |
+
+**Pause du 2026-12-03 (14:45 UTC), état pour la reprise** :
+- `main` : D1 à D4 et O1, O4, O7, O8, O10. Branche `lot-d/paquets` (poussée sur origin et plateforme, pi51
+  `~/sii` dessus) : D5 déployé, essai acquis ; fusion à accorder.
+- Prochaines étapes, chacune avec l'accord de l'administrateur : `socle.yml` (sources apt locales, Docker bloqué),
+  pi32 d'abord ; O6 (141 paquets, noyau 1024, redémarrages : pi32, pi51, puis bascule pour pi31) ; O5 après O6 ;
+  O3 ensuite (décision d'architecture).
+- Coupure de courant du 2026-12-03 (pare-feu et Pi) : heure des nœuds au 27 juillet (pas de RTC), `temps` bloqué
+  par son fichier PID, renvoi `sii.internal` absent du pare-feu, pi32 maître, procédé à l'arrêt (journal). À traiter
+  avant la reprise (O13).
+- Avant de reprendre : contrôles du §4 (référence), dernières entrées du journal. Le dépôt `paquets` contient les
+  index du 2026-12-03 : relancer `remplir.py` si la reprise est éloignée (index périmés, paquets plus récents).
 
 Le lien `vers_iaac.py` → GitHub est reporté au lot E (pas d'interface web sur le dépôt nu). Les images tierces sont
 déjà dans le registre (lot B).

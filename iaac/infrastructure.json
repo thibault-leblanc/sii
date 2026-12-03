@@ -440,6 +440,7 @@
         "dns",
         "donnees-vlan-20",
         "donnees-vlan-30",
+        "paquets",
         "registre",
         "scada",
         "sync-vlan-20",
@@ -762,6 +763,48 @@
         "stop_grace_period": "30s"
       }
     },
+    "paquets": {
+      "type": "conteneur_docker",
+      "nom": "paquets",
+      "fonction": "Dépôt de paquets local (miroir partiel signé d'Ubuntu et de Docker), rempli depuis le poste",
+      "cluster": "infra",
+      "hote_parent": [
+        "pi51"
+      ],
+      "haute_disponibilite": false,
+      "depot_source": "https://github.com/thibault-leblanc/sii/tree/main/configurations/conteneurs/paquets",
+      "chemin_deploiement": "paquets",
+      "interfaces": {
+        "vlan70": {
+          "type": "macvlan",
+          "vlan_id": "VLAN70",
+          "ip_statique": "192.168.70.80"
+        }
+      },
+      "ports": {
+        "apt": {
+          "proto": "tcp",
+          "ports": [
+            80
+          ],
+          "clients": [
+            "pi31",
+            "pi32",
+            "pi51"
+          ],
+          "description": "Paquets Ubuntu et Docker des nœuds (apt, HTTP)"
+        }
+      },
+      "compose": {
+        "image": "192.168.70.20:5000/sii/paquets:1.0.0",
+        "restart": "unless-stopped",
+        "service": "paquets",
+        "volumes": [
+          "./depot:/depot:ro"
+        ],
+        "container_name": "paquets"
+      }
+    },
     "registre": {
       "type": "conteneur_docker",
       "nom": "registre",
@@ -991,7 +1034,7 @@
         }
       },
       "compose": {
-        "image": "192.168.70.20:5000/sii/temps:1.0.0",
+        "image": "192.168.70.20:5000/sii/temps:1.0.1",
         "restart": "unless-stopped",
         "service": "temps",
         "container_name": "temps"
@@ -1099,6 +1142,33 @@
       "destination": "192.168.70.53",
       "proto": "tcp",
       "ports": "53",
+      "pare_feu": "oui"
+    },
+    {
+      "client": "pi31",
+      "source": "192.168.10.10",
+      "service": "paquets/apt",
+      "destination": "192.168.70.80",
+      "proto": "tcp",
+      "ports": "80",
+      "pare_feu": "oui"
+    },
+    {
+      "client": "pi32",
+      "source": "192.168.10.11",
+      "service": "paquets/apt",
+      "destination": "192.168.70.80",
+      "proto": "tcp",
+      "ports": "80",
+      "pare_feu": "oui"
+    },
+    {
+      "client": "pi51",
+      "source": "192.168.10.12",
+      "service": "paquets/apt",
+      "destination": "192.168.70.80",
+      "proto": "tcp",
+      "ports": "80",
       "pare_feu": "oui"
     },
     {

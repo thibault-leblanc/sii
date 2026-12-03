@@ -1,0 +1,15 @@
+# Généré par netbox/outils/generer.py depuis NetBox. Ne pas modifier à la main.
+name: paquets
+services:
+  paquets:
+    image: 192.168.70.20:5000/sii/paquets:1.0.0
+    container_name: paquets
+    restart: unless-stopped
+    volumes:
+    - ./depot:/depot:ro
+    networks:
+      vlan70:
+        ipv4_address: 192.168.70.80
+networks:
+  vlan70:
+    external: true
