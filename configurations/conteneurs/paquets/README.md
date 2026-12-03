@@ -24,6 +24,10 @@ Choix des paquets : Ubuntu, version la plus récente (hors backports) de chaque 
 plus la version installée si l'index la contient encore ; Docker, versions installées seulement (figées). Les index
 copiés sont ceux qu'apt lit sur les nœuds (`Packages`, traductions, `cnf`, `dep11`, et `by-hash`).
 
+L'index Docker officiel annonce des versions plus récentes que celles copiées : `socle.yml` bloque les paquets
+Docker à leur version installée (`hold`). darkhttpd ne gère pas le « pipelining » HTTP : apt le désactive seul
+(avertissement sans effet).
+
 ## Fiche de brique
 
 - Rôle : rendre les paquets des nœuds disponibles sans internet (réinstallation, mises à jour alignées).

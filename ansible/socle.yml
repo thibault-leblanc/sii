@@ -62,6 +62,16 @@
       notify: Relire les sources de chrony
       when: serveurs_temps is defined
 
+    # Docker figé (E15) : le dépôt local n'a que les versions installées, l'index officiel en annonce de plus
+    # récentes. Changer de version : `apt-mark unhold`, mise à jour, puis ce socle.
+    - name: Paquets Docker bloqués à leur version installée
+      ansible.builtin.dpkg_selections:
+        name: "{{ item }}"
+        selection: hold
+      loop: [containerd.io, docker-buildx-plugin, docker-ce, docker-ce-cli, docker-ce-rootless-extras,
+             docker-compose-plugin]
+      when: depot_paquets is defined
+
     # Dépôt de paquets local (lot D, D5) : miroir signé, mêmes clés que les dépôts d'internet.
     - name: Sources apt sur le dépôt local
       ansible.builtin.copy:
