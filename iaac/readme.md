@@ -43,4 +43,4 @@ cd iaac && python serveur.py      # http://127.0.0.1:5000
 
 Fichiers : `serveur.py` (serveur local sans dépendance hormis l'outillage `netbox/outils`), `schema.json`,
 `templates/index.html`, `templates/provisioning/ubuntu_init.template.sh`. Les anciennes versions (`sav/`) sont
-archivées hors du dépôt (`D:\Documents\Cyber\archives_plateforme\`).
+archivées hors git (`hors_git\archives\`).

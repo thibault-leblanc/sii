@@ -17,6 +17,6 @@ Un dossier par image : code, `Dockerfile` (versions figées), `.dockerignore`, c
 | [`scada-dev/`](scada-dev/README.md) | Essais | FUXA de développement du poste d'administration |
 
 Les premiers prototypes (cuve chauffée, serveur OPC-UA de test) ont été retirés du dépôt le 2026-11-24 : archive
-locale `D:\Documents\Cyber\archives_plateforme\`, et historique git.
+locale `hors_git\archives\`, et historique git.
 
 Construction : `sh configurations/construire_images.sh [nom]` (arm64, poussée dans le registre `192.168.70.20:5000/sii/`, versions figées).

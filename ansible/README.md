@@ -62,7 +62,7 @@ utilisable.
 ## Installer Ansible sur pi51 (reconstruction depuis le poste)
 
 Sans internet sur pi51 : les roues (`linux/arm64`, Python 3.14) sont préparées sur le poste, archivées hors git
-dans `D:\Documents\Cyber\archives_plateforme\ansible-roues\`.
+dans `hors_git\archives\ansible-roues\`.
 
 ```sh
 # poste : roues figées (une fois, ou pour changer de version)

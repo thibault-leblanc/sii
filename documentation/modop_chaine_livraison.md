@@ -116,7 +116,7 @@ l'administrateur, guidé ; contrôle entre chaque phase. Le procédé et la cond
 (Modbus interne à pi31, OPC-UA par le commutateur) : seuls les flux routés sont exposés.
 
 0. **Préparation** (sans impact) : sauvegardes NetBox (`pg_dump`), pfSense (export XML) et commutateur, hors git
-   (`D:\Documents\Cyber\sauvegardes\`) ; référence de non-régression complétée des flux routés (poste → SCADA 1881,
+   (`hors_git\sauvegardes\`) ; référence de non-régression complétée des flux routés (poste → SCADA 1881,
    OPC-UA 4840, Modbus 502, registre 5000 ; synchro rsync) ; migration NetBox des VLAN 40 à 70. Voie de secours : carte Ethernet du poste (192.168.10.26) sur le port 2 du
    commutateur, en accès VLAN10 (câble débranché en temps normal).
 1. **Nouveaux VLAN** (sans impact) : VLAN 40 à 70 créés sur le commutateur, étiquetés sur le seul port du pare-feu
@@ -279,7 +279,7 @@ multi-nœuds ; schémas réels (Physique, Logique) mis à jour à chaque étape.
 
 | # | Point | Décision attendue |
 |---|---|---|
-| O1 | D4, sauvegardes hors de pi51 | **Fait** le 2026-12-03 : poste (`D:\Documents\Cyber\sauvegardes\plateforme`) ; un disque USB pourra servir de destination (paramètre du script). Tâche planifiée quotidienne du poste : à créer (premier essai refusé, syntaxe) |
+| O1 | D4, sauvegardes hors de pi51 | **Fait** le 2026-12-03 : poste (`hors_git\sauvegardes\plateforme`) ; un disque USB pourra servir de destination (paramètre du script). Tâche planifiée quotidienne du poste : à créer (premier essai refusé, syntaxe) |
 | O2 | D5, paquets d'une réinstallation | **Fait** le 2026-12-03 : conteneur `paquets` (`.70.80`) ; règle pfSense VLAN10 → `.70.80` TCP 80 |
 | O3 | D6, Ansible et dépôt git en conteneurs (E16) | Oui ou non, et lien avec le lot E |
 | O4 | Domaine `sii.internal` (réservé à l'usage privé) | **Gardé** (2026-12-03) |

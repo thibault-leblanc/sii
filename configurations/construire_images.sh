@@ -11,7 +11,7 @@
 set -e
 PLATEFORME=linux/arm64
 REGISTRE=192.168.70.20:5000
-ARCHIVE="${ARCHIVE_BASES:-/d/Documents/Cyber/archives_plateforme/images-base}"
+ARCHIVE="${ARCHIVE_BASES:-$(cd "$(dirname "$0")/.." && pwd)/hors_git/archives/images-base}"
 cd "$(dirname "$0")"
 
 existe() {  # <dépôt> <version> : la version est-elle déjà dans le registre ?

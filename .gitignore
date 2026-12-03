@@ -7,6 +7,9 @@
 netbox/genere/
 netbox/collecte/
 
+# Données du poste liées à la plateforme (dépôt de paquets, sauvegardes, archives) : hors git
+hors_git/
+
 # Sorties locales
 graphify-out/
 __pycache__/

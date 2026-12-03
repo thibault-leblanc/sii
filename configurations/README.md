@@ -28,7 +28,7 @@ sh configurations/construire_images.sh agent-ha     # une seule
 sh configurations/construire_images.sh --bases      # images de base et tierces copiées dans le registre (base/...)
 ```
 
-Les images de base sont aussi archivées hors git (`D:\Documents\Cyber\archives_plateforme\images-base\`) pour
+Les images de base sont aussi archivées hors git (`hors_git\archives\images-base\`) pour
 reconstruire pi51 sans internet. Les anciens `.tar` de `configurations/images/` ne servent plus qu'au chargeur de
 l'agent HA, retiré au lot C.
 
@@ -39,7 +39,7 @@ Déploiement d'une image : nom versionné dans NetBox, puis `docker compose pull
 ## Sauvegarder les données (hors de pi51)
 
 `sauvegarder.sh`, lancé depuis le poste (Git Bash), copie le registre, le SCADA, les dépôts FTP et le dépôt git de
-pi51, et la base NetBox du poste, dans `D:\Documents\Cyber\sauvegardes\plateforme\<date>Z\` (hors git, sommes de
+pi51, et la base NetBox du poste, dans `hors_git\sauvegardes\plateforme\<date>Z\` (hors git, sommes de
 contrôle ; les 7 dernières sont gardées). Sans `sudo` (registre lu par `docker exec`). Environ 800 Mo, 2 minutes.
 
 ```sh
@@ -57,4 +57,4 @@ place (`registre.tgz` dans `~/registre/data`, en root ; `pi51.tgz` dans `~`), re
   n'est pas la référence, voir `conteneurs/scada/`).
 - Les anciens prototypes et scripts (cuve chauffée, serveur OPC-UA de test, `raps1`, script d'installation
   « tout-en-un ») et les anciennes images `.tar` ont été retirés le 2026-11-24 : archive locale
-  `D:\Documents\Cyber\archives_plateforme\` (avec son index), et historique git.
+  `hors_git\archives\` (avec son index), et historique git.

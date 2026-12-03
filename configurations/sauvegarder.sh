@@ -4,7 +4,7 @@
 #   sh configurations/sauvegarder.sh [destination]            # sauvegarde, garde les 7 dernières
 #   sh configurations/sauvegarder.sh --verifier <sauvegarde>  # essai de restauration (poste, Docker Desktop)
 #
-# Destination par défaut : D:\Documents\Cyber\sauvegardes\plateforme (hors git), un dossier par sauvegarde.
+# Destination par défaut : hors_git/sauvegardes/plateforme du dépôt (hors git), un dossier par sauvegarde.
 # Contenu : registre (par `docker exec`, données de root), SCADA, FTP, dépôt git de pi51, base NetBox du poste.
 # Sans sudo : les autres dossiers appartiennent à pi51.
 set -eu
@@ -51,7 +51,7 @@ verifier() {
 
 if [ "${1:-}" = "--verifier" ]; then verifier "${2:?sauvegarde à vérifier}"; exit 0; fi
 
-RACINE=${1:-/d/Documents/Cyber/sauvegardes/plateforme}
+RACINE=${1:-$(cd "$(dirname "$0")/.." && pwd)/hors_git/sauvegardes/plateforme}
 D=$RACINE/$(date -u +%Y-%m-%d_%H%MZ)
 mkdir -p "$D"
 echo "Sauvegarde dans $D"

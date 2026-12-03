@@ -13,7 +13,7 @@ mise à jour. Les index sont ceux des dépôts officiels, inchangés : apt véri
 ## Remplir et publier (poste)
 
 ```sh
-cd /d/Documents/Cyber/paquets       # hors git ; la copie du poste sert aussi de sauvegarde
+cd <repo>/hors_git/paquets          # hors git ; la copie du poste sert aussi de sauvegarde
 for n in pi31:10 pi32:11 pi51:12; do h=${n%%:*}; ssh $h@192.168.10.${n##*:} \
   "dpkg-query -W -f '\${db:Status-Abbrev}\${Package} \${Version}\n' | sed -n 's/^ii *//p'" > listes/$h.txt; done
 python <repo>/configurations/conteneurs/paquets/remplir.py depot listes/*.txt
@@ -39,7 +39,7 @@ Docker à leur version installée (`hold`). darkhttpd ne gère pas le « pipelin
   le dépôt par SSH sur pi51.
 - Données produites et consommées : index et paquets `.deb` (Ubuntu `resolute`, Docker `stable`, arm64).
 - Données persistantes, sauvegarde, restauration : `~/paquets/depot` ; la copie de référence est celle du poste
-  (`D:\Documents\Cyber\paquets\depot`) ; restauration = nouvelle copie depuis le poste.
+  (`hors_git/paquets/depot` du dépôt, sur le poste) ; restauration = nouvelle copie depuis le poste.
 - Dépendances, et comportement si elles manquent : aucune en service. Service arrêté : `apt` échoue sur les nœuds
   (aucun effet sur le procédé).
 - Santé : `curl -sI http://192.168.70.80/ubuntu/dists/resolute/InRelease` ; sonde Docker `healthy`.

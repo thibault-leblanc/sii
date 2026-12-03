@@ -9,4 +9,4 @@
 Les tests hors ligne sont lancés par `python netbox/outils/synchro.py` et par le garde-fou de commit.
 
 Les anciens clients de test manuels (Modbus, serveur OPC-UA d'essai) sont archivés hors du dépôt
-(`D:\Documents\Cyber\archives_plateforme\`).
+(`hors_git\archives\`).

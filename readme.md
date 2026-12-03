@@ -48,6 +48,7 @@ seulement). Premier service déplacé : le registre, en 192.168.70.20 (2026-12-0
 | [`ansible/`](ansible/README.md) | Déploiement depuis pi51 (lot C) : inventaire généré depuis NetBox, socle des nœuds, déploiement par classe (procédure HA comprise). |
 | [`tests/`](tests/README.md) | Tests du procédé (hors ligne) et vérification de bout en bout sur la plateforme. |
 | [`documentation/`](documentation/README.md) | Spécifications, audit et son suivi, **journal d'exploitation**, schéma d'architecture. |
+| `hors_git/` | **Hors git**, sur le poste : dépôt de paquets (`paquets/`), sauvegardes (`sauvegardes/`), archives et images de base (`archives/`). |
 
 ## Prise en main
 
