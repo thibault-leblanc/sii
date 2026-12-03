@@ -30,6 +30,7 @@
 | `dns` (infra) | `~/dns` | 192.168.70.53 | Docker, toujours | `192.168.70.20:5000/sii/dns:1.0.0` |
 | `donnees-vlan-20` (infra) | `~/donnees-vlan-20` | 192.168.20.30 | Docker, toujours | `192.168.70.20:5000/sii/serveur-ftp:1.0.0` |
 | `donnees-vlan-30` (infra) | `~/donnees-vlan-30` | 192.168.30.30 | Docker, toujours | `192.168.70.20:5000/sii/serveur-ftp:1.0.0` |
+| `paquets` (infra) | `~/paquets` | 192.168.70.80 | Docker, toujours | `192.168.70.20:5000/sii/paquets:1.0.0` |
 | `registre` (infra) | `~/registre` | 192.168.70.20 | Docker, toujours | `registry:3.1.2` |
 | `scada` (conduite) | `~/scada` | 192.168.30.10 | Docker, toujours | `192.168.70.20:5000/sii/scada-fuxa:1.3.3-1` |
 | `sync-vlan-20` (infra) | `~/agent-sync/sync-vlan-20` | 192.168.20.31 | Docker, toujours | `192.168.70.20:5000/sii/agent-sync:1.0.0` |
@@ -48,6 +49,7 @@
 | `dns/hotes/sii.hosts` | `~/dns/hotes/sii.hosts` |
 | `donnees-vlan-20/docker-compose.yml` | `~/donnees-vlan-20/docker-compose.yml` |
 | `donnees-vlan-30/docker-compose.yml` | `~/donnees-vlan-30/docker-compose.yml` |
+| `paquets/docker-compose.yml` | `~/paquets/docker-compose.yml` |
 | `registre/docker-compose.yml` | `~/registre/docker-compose.yml` |
 | `scada/docker-compose.yml` | `~/scada/docker-compose.yml` |
 | `temps/docker-compose.yml` | `~/temps/docker-compose.yml` |

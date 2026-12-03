@@ -1,5 +1,5 @@
 # Socle des nœuds : Docker présent, registre local déclaré, mises à jour automatiques désactivées, réseaux macvlan,
-# heure par le serveur de temps local (lot D).
+# heure par le serveur de temps local, sources apt sur le dépôt de paquets local (lot D).
 # Relançable : un second passage ne change rien. Netplan et pare-feu restent manuels (modop, lot C).
 #   cd ~/sii/ansible && ~/ansible/bin/ansible-playbook socle.yml [--limit pi32] [--check --diff]
 - name: Socle des nœuds
@@ -61,6 +61,36 @@
         removes: /etc/chrony/sources.d/ubuntu-ntp-pools.sources
       notify: Relire les sources de chrony
       when: serveurs_temps is defined
+
+    # Dépôt de paquets local (lot D, D5) : miroir signé, mêmes clés que les dépôts d'internet.
+    - name: Sources apt sur le dépôt local
+      ansible.builtin.copy:
+        dest: /etc/apt/sources.list.d/sii.sources
+        content: |
+          Types: deb
+          URIs: http://{{ depot_paquets }}/ubuntu
+          Suites: {{ r }} {{ r }}-updates {{ r }}-backports {{ r }}-security
+          Components: main universe restricted multiverse
+          Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+
+          Types: deb
+          URIs: http://{{ depot_paquets }}/docker
+          Suites: {{ r }}
+          Components: stable
+          Architectures: arm64
+          Signed-By: /etc/apt/keyrings/docker.asc
+        owner: root
+        mode: "0644"
+      vars:
+        r: "{{ ansible_facts['distribution_release'] }}"
+      when: depot_paquets is defined
+
+    - name: Sources apt d'internet désactivées (fichiers renommés, pas supprimés)
+      ansible.builtin.command: mv /etc/apt/sources.list.d/{{ item }} /etc/apt/sources.list.d/{{ item }}.desactive
+      args:
+        removes: /etc/apt/sources.list.d/{{ item }}
+      loop: [ubuntu.sources, docker.list]
+      when: depot_paquets is defined
 
   handlers:
     # reload et non restart : relit le registre déclaré sans arrêter les conteneurs (ni le procédé).

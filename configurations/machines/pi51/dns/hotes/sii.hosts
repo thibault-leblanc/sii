@@ -17,6 +17,7 @@
 192.168.70.53 dns
 192.168.20.30 donnees-vlan-20
 192.168.30.30 donnees-vlan-30
+192.168.70.80 paquets
 192.168.70.20 registre
 192.168.30.10 scada
 192.168.20.10 sim-rincage

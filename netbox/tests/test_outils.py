@@ -221,10 +221,10 @@ class TestGeneration(unittest.TestCase):
         rouges = [l for l in donnees["liens"] if l["couche"] == "flux" and l["color"] == "#dc2626"]
         # rsync x4 ; poste (côté WAN) : SSH x3, OPC-UA, IHM du SCADA, registre ; nœuds (VLAN10) vers le registre
         # en VLAN70 x3 (D11 : un nœud n'est adressé qu'en VLAN10) ; lot D : DNS UDP et TCP x4 (nœuds et poste),
-        # temps x3.
-        self.assertEqual(len(rouges), 24)
+        # temps x3, paquets x3.
+        self.assertEqual(len(rouges), 27)
         self.assertTrue({("poste-admin", "registre"), ("pi31", "registre"), ("pi32", "registre"), ("pi51", "registre"),
-                         ("pi31", "dns"), ("pi31", "temps")}
+                         ("pi31", "dns"), ("pi31", "temps"), ("pi51", "paquets")}
                         <= {(l["from"], l["to"]) for l in rouges})
 
     def test_matrice_de_flux(self):
@@ -240,6 +240,7 @@ class TestGeneration(unittest.TestCase):
         self.assertEqual(sorted(hosts["children"]["fonctionnel"]["hosts"]), ["pi31", "pi32"])
         self.assertEqual(hosts["vars"]["registre"], "192.168.70.20:5000")
         self.assertEqual(hosts["vars"]["serveurs_temps"], ["192.168.70.123"])  # lot D : services exposant NTP
+        self.assertEqual(hosts["vars"]["depot_paquets"], "192.168.70.80")  # lot D, D5 : port `apt`
         pi51 = lire_yaml(self.f["inventaire/host_vars/pi51.yml"])
         self.assertEqual((pi51["ansible_host"], pi51["ansible_user"]), ("192.168.10.12", "pi51"))
         services = {s["nom"]: s for s in pi51["services"]}

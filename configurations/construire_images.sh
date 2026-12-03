@@ -55,3 +55,4 @@ construire serveur-ftp   1.0.0    conteneurs/donnees/serveur
 construire scada-fuxa    1.3.3-1  conteneurs/scada
 construire dns           1.0.0    conteneurs/dns
 construire temps         1.0.0    conteneurs/temps
+construire paquets       1.0.0    conteneurs/paquets

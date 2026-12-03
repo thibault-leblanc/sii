@@ -50,7 +50,7 @@ plage macvlan des conteneurs dans le haut de la plage (VLAN70 : `.224/27`), sans
 | Supervision (niveau 2) | VLAN40 | SCADA, passerelle MQTT | Créée, pi51 raccordé, sans service (lot R) |
 | Opérations et données (niveau 3) | VLAN50 | Broker UNS, historien, tableaux de bord, fichiers métier | Créée, pi51 raccordé, sans service (lot R) |
 | Postes IHM | VLAN60 | Terminaux clients des niveaux 2 et 3 | Créée, sans hôte (lot R) |
-| Infrastructure SII (transverse) | VLAN70 | Services du socle, chacun dans son conteneur : registre (`.20`), NetBox (`.30`), dépôt et forge (`.40`), Ansible (`.50`), DNS (`.53`), temps (`.123`), journaux Syslog (`.60`), supervision, GIA ; aucun nœud adressé | Créée ; registre, DNS et temps en service (lot D) |
+| Infrastructure SII (transverse) | VLAN70 | Services du socle, chacun dans son conteneur : registre (`.20`), NetBox (`.30`), dépôt et forge (`.40`), Ansible (`.50`), DNS (`.53`), paquets apt (`.80`), temps (`.123`), journaux Syslog (`.60`), supervision, GIA ; aucun nœud adressé | Créée ; registre, DNS et temps en service ; paquets préparé (lot D) |
 | Externe / sas | Réseau de la box | Poste d'administration | Oui |
 
 | Conduit autorisé en cible (source → destination) | Protocole | État |
