@@ -16,7 +16,9 @@
   check_mode: false
 
 - name: "{{ service.nom }} : sauvegarde des volumes (classe B)"
+  # Volumes en lecture seule exclus (generer.py) : liste vide possible, rien à archiver.
   when: (essai.stdout ~ essai.stderr) is search('creat|pull|start', ignorecase=true) and service.classe == 'B'
+        and service.sauvegarde | length > 0
   block:
     - name: "{{ service.nom }} : dossier des sauvegardes"
       ansible.builtin.file:
