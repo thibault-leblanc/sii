@@ -272,7 +272,7 @@ multi-nœuds ; schémas réels (Physique, Logique) mis à jour à chaque étape.
 | D2. Temps | Conteneur `temps` en `192.168.70.123` (chrony sans réglage de l'horloge de l'hôte) : source le pare-feu, strate 10 sans source | **Déployé** le 2026-12-02 (même migration ; image `sii/temps:1.0.0`) | Idem |
 | D3. Clients | Nœuds : résolveurs `192.168.70.53` puis `192.168.10.1` en secours (`dns` dans NetBox, netplan par `netplan try`, nœud passif d'abord) ; chrony : source `192.168.70.123` (`socle.yml`), sources Ubuntu retirées | **Fait** le 2026-12-02 : migration `2026-12-02_resolveurs_locaux.py`, netplan des trois nœuds, `socle.yml` (fichier Ubuntu renommé, pas supprimé) | Donné le 2026-12-02 (23:00 UTC) |
 | D4. Sauvegardes | Registre, SCADA, FTP, dépôt git de pi51, base NetBox : copie hors de pi51, restauration essayée | **Fait** le 2026-12-03 : `configurations/sauvegarder.sh` depuis le poste, 7 copies gardées, essai `--verifier` acquis ; lancement quotidien par une tâche planifiée du poste | Donné le 2026-12-03 |
-| D5. Paquets | Tous les paquets d'une réinstallation disponibles sans internet : conteneur `paquets` en VLAN70 (dépôt apt statique alimenté par le sas), ou copie depuis les caches (fait pour E15) | À décider : contenu et forme | Décision d'architecture |
+| D5. Paquets | Tous les paquets d'une réinstallation disponibles sans internet : conteneur `paquets` en `192.168.70.80` (miroir partiel signé d'Ubuntu et de Docker, rempli depuis le poste par `remplir.py`) | **Déployé** le 2026-12-03 (branche `lot-d/paquets`), essai depuis pi32 acquis ; sources des nœuds (`socle.yml`) et mise à jour (O6) en attente | Donné le 2026-12-03 ; fusion à accorder |
 | D6. Ansible et dépôt (E16) | Ansible (`.70.50`) et dépôt git (`.70.40`) en conteneurs du VLAN70, hors de l'hôte pi51 | Proposé | Décision d'architecture (recoupe le lot E) |
 
 **Points ouverts** (administrateur, 2026-12-02 vers 23:00 UTC : « on les fera ensuite ») :
@@ -280,7 +280,7 @@ multi-nœuds ; schémas réels (Physique, Logique) mis à jour à chaque étape.
 | # | Point | Décision attendue |
 |---|---|---|
 | O1 | D4, sauvegardes hors de pi51 | **Fait** le 2026-12-03 : poste (`D:\Documents\Cyber\sauvegardes\plateforme`), quotidienne ; un disque USB pourra servir de destination (paramètre du script) |
-| O2 | D5, paquets d'une réinstallation | Dépôt `paquets` en conteneur ou copie des caches ; contenu |
+| O2 | D5, paquets d'une réinstallation | **Fait** le 2026-12-03 : conteneur `paquets` (`.70.80`) ; règle pfSense VLAN10 → `.70.80` TCP 80 |
 | O3 | D6, Ansible et dépôt git en conteneurs (E16) | Oui ou non, et lien avec le lot E |
 | O4 | Domaine `sii.internal` (réservé à l'usage privé) | **Gardé** (2026-12-03) |
 | O5 | Paquets copiés dans `~/maj-e15` (pi31, pi32, pi51) | Suppression |
